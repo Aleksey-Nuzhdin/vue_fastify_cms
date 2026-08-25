@@ -49,8 +49,8 @@ const sumbitChangePassword = async() => {
     }else{
       if(res.statusCode === 400){
         showPopup.addErrorPopup(
-          t('profile.password.errorTitle'),
-          t('profile.password.wrongOldPassword')
+          t('profile.password.wrongOldPassword'),
+          t('profile.password.errorTitle')
         )
       }else{
         showPopup.addErrorPopup(t('profile.password.errorTitle'))

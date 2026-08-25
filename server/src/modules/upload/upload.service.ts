@@ -14,7 +14,7 @@ export function createUploadService() {
   const fsStorage = fsStorageService()
 
   return{
-    async getImage(filePath:string, width?:number, height?:number) {      
+    async getImage(filePath:string, width?:number, height?:number) {   
       //Если размеры не заданы возвращаем исходник
       if( !width && !height ) return filePath
       //Если одно из размеров не задано, делаем его не важным прировняв к MIN_IMAGE_SIZE
@@ -22,11 +22,20 @@ export function createUploadService() {
       if( !height || height < MIN_IMAGE_SIZE ) height = MIN_IMAGE_SIZE
 
       const sizeList = await fsStorage.getImageSizeListSort(filePath)
+      // sizeList не может быть пустым, в getImageSizeListSort есть фикс, 
+      // И самы большой размер, должен быть от оригинала
+      // но если что-то сломалось, то отдаём исходник
       if(sizeList.length === 0) return filePath
       
       //Если все доступные размеры меньше отдаём исходинк
       const maxSize = sizeList[sizeList.length - 1]
-      if(width >= maxSize.width || height >= maxSize.height) return filePath
+      if(width >= maxSize.width || height >= maxSize.height){
+        //если будет много запросов, то стоит сделать кэш размеров
+        //чтобы постоянно не читать metadata файла
+        fsStorage.ensureBaseSize(filePath, maxSize)
+          .catch(err => console.error('Background image resize failed:', err))
+        return filePath
+      }
 
 
       //Ищем подходящее изображение
@@ -38,24 +47,49 @@ export function createUploadService() {
         break
       }
       
+      //возвращаем самый подходящий
       const returnPath = join(dirname(filePath), `${returnSize.width}x${returnSize.height}.webp`)
+      //генерируем новый если размер
+      setImmediate(() => {
+         //Чтобы не создавать бесконенчо малые изображение
+        if(width >= MIN_IMAGE_SIZE && height >= MIN_IMAGE_SIZE){
+          //Берём процентную разницу в размерах
+          const difProcentWidth = 1 - (width / returnSize.width)
+          const difProcentHeight = 1 - (height / returnSize.height)
+          //Если откланение слишком большее создаем новое изображение
+          if(difProcentWidth > 0.2 && difProcentHeight > 0.2){
+            //Получаем новые размеры
+            const difProcent = Math.min(difProcentWidth, difProcentHeight)
+            const newWidth = Math.floor( returnSize.width * (1 - difProcent) )
+            const newHeight =  Math.floor( returnSize.height * (1 - difProcent) )
 
-      //Чтобы не создавать бесконенчо малые изображение
-      if(width >= 100 && height >= 100){
-        //Берём процентную разницу в размерах
-        const difProcentWidth = 1 - (width / returnSize.width)
-        const difProcentHeight = 1 - (height / returnSize.height)
-        //Если откланение слишком большее создаем новое изображение
-        if(difProcentWidth > 0.2 && difProcentHeight > 0.2){
-          //Получаем новые размеры
-          const difProcent = Math.min(difProcentWidth, difProcentHeight)
-          const newWidth = Math.floor( returnSize.width * (1 - difProcent) )
-          const newHeight =  Math.floor( returnSize.height * (1 - difProcent) )
-          
-          fsStorage.createNewImageSize(filePath, newWidth+5, newHeight+5)
-            .catch(err => console.error('Background image resize failed:', err))
+
+
+            fsStorage.createNewImageSize(filePath, newWidth+5, newHeight+5)
+              .then(async (newSize) => {
+                //null — заказ отброшен, все воркеры заняты
+                if (!newSize) return
+
+                //список мог измениться, пока работал воркер — читаем заново
+                const freshList = await fsStorage.getImageSizeListSort(filePath)
+                const indexSize = freshList.findIndex(s => s.width === newSize.width && s.height === newSize.height)
+                //нужны два размера ниже нового
+                if (indexSize < 2) return
+
+                //если размер через один вниз всё ещё близок — промежуточный лишний
+                const prevSize = freshList[indexSize - 2]
+                if (1 - prevSize.width / newSize.width >= 0.2) return
+                if (1 - prevSize.height / newSize.height >= 0.2) return
+
+                const deleteSize = freshList[indexSize - 1]
+                const deletePath = join(dirname(filePath), `${deleteSize.width}x${deleteSize.height}.webp`)
+                await fsStorage.deleteImageSize(deletePath)
+              })
+              .catch(err => console.error('Background image resize failed:', err))
+          }
         }
-      }
+      })
+      
 
       return returnPath
     }

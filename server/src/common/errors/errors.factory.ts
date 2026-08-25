@@ -5,7 +5,7 @@ export function createAppError(
   statusCode: number,
   code: string
 ): AppError {
-  return { message, statusCode, code }
+  return { message, statusCode, code, isApp: true }
 }
 
 export function validationError(message: string): AppError {
@@ -49,13 +49,14 @@ export function internalError(message = 'Internal server error'): AppError {
   return createAppError(message, 500, 'INTERNAL_ERROR')
 }
 
-// Type guard — проверка "это наша ошибка?"
+// Type guard — проверка "это наша ошибка?" по метке, а не по набору полей:
+// message/statusCode/code есть и у ошибок fastify (@fastify/error ставит их
+// собственными свойствами), поэтому по форме отличить нельзя.
 export function isAppError(error: unknown): error is AppError {
   return (
     typeof error === 'object' &&
     error !== null &&
-    'message' in error &&
-    'statusCode' in error &&
-    'code' in error
+    'isApp' in error &&
+    (error as AppError).isApp === true
   )
 }
