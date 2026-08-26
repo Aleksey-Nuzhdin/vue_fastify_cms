@@ -3,7 +3,7 @@ import { createUploadController } from './upload.controller'
 import { createUploadService } from './upload.service'
 
 export async function uploadRoutes(app: FastifyInstance) {
-  const service = createUploadService()
+  const service = createUploadService(app.log)
   const controller = createUploadController(service)
 
   app.get('/images/*', controller.getImage)

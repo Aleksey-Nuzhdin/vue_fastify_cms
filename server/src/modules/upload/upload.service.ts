@@ -1,16 +1,10 @@
 import { join, dirname } from 'path'
-
-import { 
-  unauthorizedError,
-  conflictError,
-  notFoundError,
-  validationError,
-  internalError 
-} from '../../common/errors'
 import { fsStorageService } from 'src/services/fsStorage.service'
 
+import type { FastifyBaseLogger } from 'fastify'
+
 const MIN_IMAGE_SIZE = 100
-export function createUploadService() {
+export function createUploadService(log: FastifyBaseLogger) {
   const fsStorage = fsStorageService()
 
   return{
@@ -33,7 +27,7 @@ export function createUploadService() {
         //если будет много запросов, то стоит сделать кэш размеров
         //чтобы постоянно не читать metadata файла
         fsStorage.ensureBaseSize(filePath, maxSize)
-          .catch(err => console.error('Background image resize failed:', err))
+          .catch(err => log.warn({ err, filePath }, 'ensureBaseSize failed'))
         return filePath
       }
 
@@ -68,7 +62,10 @@ export function createUploadService() {
             fsStorage.createNewImageSize(filePath, newWidth+5, newHeight+5)
               .then(async (newSize) => {
                 //null — заказ отброшен, все воркеры заняты
-                if (!newSize) return
+                if (!newSize) {
+                  log.debug({ filePath, width: newWidth, height: newHeight }, 'image resize skipped: worker limit reached')
+                  return
+                }
 
                 //список мог измениться, пока работал воркер — читаем заново
                 const freshList = await fsStorage.getImageSizeListSort(filePath)
@@ -85,7 +82,7 @@ export function createUploadService() {
                 const deletePath = join(dirname(filePath), `${deleteSize.width}x${deleteSize.height}.webp`)
                 await fsStorage.deleteImageSize(deletePath)
               })
-              .catch(err => console.error('Background image resize failed:', err))
+              .catch(err => log.warn({ err, filePath, width: newWidth, height: newHeight }, 'background image resize failed'))
           }
         }
       })
