@@ -8,7 +8,7 @@ interface UseOptionListOptions {
   enabled?: boolean
 }
 
-// Типизированная обёртка над /content/data/item/:id для справочников-списков (type:'list').
+// Типизированная обёртка над /content/data/item/:id для списков-справочников (type:'content').
 // Возвращает options: SelectOption[] из data.items.
 export function useOptionList(
   listId: string,

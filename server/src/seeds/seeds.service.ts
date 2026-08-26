@@ -30,7 +30,9 @@ export function createSeedsService(db: Db, options: SeedsServiceOptions) {
   const pagesCollection = db.collection<PageData>('content')
 
   const formsDir = join(__dirname, 'data/forms')
-  const pagesDir = join(__dirname, 'data/content')
+  // Одна коллекция content, два каталога сидов
+  const pagesDir = join(__dirname, 'data/pages')
+  const contentDir = join(__dirname, 'data/content')
 
   return {
     // Миграция: добавляем lang: "ru" к старым документам без lang
@@ -71,9 +73,12 @@ export function createSeedsService(db: Db, options: SeedsServiceOptions) {
       console.log(`[seeds] Form configs: ${count} synced`)
     },
 
-    // Страницы — обновляем только если флаг или записи нет
-    async seedPages(): Promise<void> {
-      const rawPages = await loadPageData(pagesDir)
+    // Контент (страницы + данные вне страниц) — обновляем только если флаг или записи нет
+    async seedContent(): Promise<void> {
+      const rawPages = [
+        ...await loadPageData(pagesDir, 'page'),
+        ...await loadPageData(contentDir, 'content'),
+      ]
 
       let inserted = 0
       let updated = 0
@@ -102,14 +107,14 @@ export function createSeedsService(db: Db, options: SeedsServiceOptions) {
         }
       }
 
-      console.log(`[seeds] Pages: ${inserted} inserted, ${updated} updated, ${skipped} skipped`)
+      console.log(`[seeds] Content: ${inserted} inserted, ${updated} updated, ${skipped} skipped`)
     },
 
     // Запуск всех сидов
     async runAll(): Promise<void> {
       await this.migrateExistingDocuments()
       await this.seedFormConfigs()
-      await this.seedPages()
+      await this.seedContent()
     }
   }
 }

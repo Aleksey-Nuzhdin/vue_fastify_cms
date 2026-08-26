@@ -13,7 +13,7 @@ const initionalValues = {
 
 export const pageBanerFormConfig: I18nFormConfig<typeof initionalValues> = {
   id: "baner",
-  page: true,
+  type: "page",
   name: { ru: "Главная Банер", en: "Home Banner" },
   fields: [
     {

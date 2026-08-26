@@ -8,7 +8,7 @@ const initionalValues = {
 
 export const pageAboutFormConfig: I18nFormConfig<typeof initionalValues> = {
   id: "program",
-  page: true,
+  type: "page",
   name: { ru: "Программа", en: "program" },
   fields: [
     {

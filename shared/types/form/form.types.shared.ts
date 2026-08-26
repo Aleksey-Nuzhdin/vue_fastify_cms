@@ -6,6 +6,15 @@ export type Lang = 'ru' | 'en'
 export const SUPPORTED_LANGS: Lang[] = ['ru', 'en']
 export const DEFAULT_LANG: Lang = 'ru'
 
+// ===== Тип контента =====
+
+// 'page'    — данные конкретной страницы (редактируются в админке, раздел «Страницы»)
+// 'content' — данные, не привязанные к одной странице: списки для селектов,
+//             информационные блоки (админка, раздел «Данные»)
+// 'form'    — конфиг рабочей формы приложения (login, register, profile, reportCreate);
+//             не редактируется в админке и в её списки не попадает
+export type ContentType = 'page' | 'content' | 'form'
+
 // ===== Form Configs (конфигурации форм для админки) =====
 
 export type FormFieldType = 
@@ -121,7 +130,7 @@ export interface FormConfig<T = unknown> {
   id: string
   lang?: Lang
   name: string
-  page?: boolean
+  type: ContentType
   initionalValues:T,
   fields: FormField[]
 }
@@ -132,13 +141,13 @@ export interface PageData<T extends JsonValue = JsonObject> {
   id: string
   lang?: Lang
   name: string
-  type?: 'page' | 'list' // отсутствие = 'page'; 'list' — справочник, не рендерящийся контент
-  page?: string
+  type: ContentType // 'page' — данные страницы, 'content' — данные вне страниц
+  page?: string     // к какой странице относится секция (только для type: 'page')
   hide?: boolean
   data: T // свободная структура, зависит от formConfig
 }
 
-// Данные справочника-списка (type:'list')
+// Данные списка-справочника (type:'content')
 export interface OptionListData {
   items: SelectOption[]
 }

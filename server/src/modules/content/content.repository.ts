@@ -1,6 +1,6 @@
 import { Db, Collection } from 'mongodb'
 
-import type { Lang } from '@shared/types/form'
+import type { Lang, ContentType } from '@shared/types/form'
 import type { PageDataDto, PageDataMongoDB, FormConfigMongoDB } from './content.types'
 import { toObjectId } from '../../common/utils/toObjectId'
 
@@ -17,17 +17,17 @@ export function createContentRepository(db: Db) {
       return collectionPages.find(filter).toArray()
     },
     getPageDataById: (id: string, lang: Lang) => collectionPages.findOne({ id, lang }),
-    // type:'list' — справочники, не рендерящийся контент: не отдаём в рендер секций страницы
+    // В рендер секций страницы идут только данные страниц; 'content' и 'form' — не контент страницы
     getPageDataByPage: (page: string, lang: Lang) =>
-      collectionPages.find({ page, lang, type: { $ne: 'list' } }).toArray(),
-    getConfigList: (lang: Lang, page?: boolean) => {
+      collectionPages.find({ page, lang, type: 'page' }).toArray(),
+    getConfigList: (lang: Lang, type?: ContentType) => {
       const filter: any = { lang }
-      if (page != null) filter.page = page
+      if (type != null) filter.type = type
       return collectionConfigs.find(filter).toArray()
     },
-    getConfigById: (id: string, lang: Lang, page?: boolean) => {
+    getConfigById: (id: string, lang: Lang, type?: ContentType) => {
       const filter: any = { id, lang }
-      if (page != null) filter.page = page
+      if (type != null) filter.type = type
       return collectionConfigs.findOne(filter)
     },
     updatePageData: async (id: string, data: PageDataDto) => {      

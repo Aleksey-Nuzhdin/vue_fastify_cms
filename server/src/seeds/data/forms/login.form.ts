@@ -10,6 +10,7 @@ const initionalValues: Login.InitionalValues = {
 export const loginFormConfig: I18nFormConfig<Login.InitionalValues> = {
   id: "login",
   name: { ru: "Логин", en: "Login" },
+  type: "form",
   fields: [
     {
       type: "input",

@@ -8,7 +8,8 @@ import BaseInputFile from '../inputs/BaseInputFile.vue'
 import BaseSelectFile from '../inputs/BaseSelectFile'
 
 interface Props {
-  formConfig: Omit<FormConfig, 'initionalValues' | 'name'>
+  // type сюда не входит: он говорит, где конфиг хранится, а не как рисуется форма
+  formConfig: Omit<FormConfig, 'initionalValues' | 'name' | 'type'>
   modelValue: FormValues
   errors?: Record<string, string>
   onFieldUpdate?: (field: string, value: unknown) => void

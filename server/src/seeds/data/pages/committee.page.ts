@@ -4,6 +4,7 @@ export const data: I18nPageData = {
   ru: {
     id: "committee",
     lang: "ru",
+    type: "page",
     page: "home",
     name: "Программный комитет",
     data: {
@@ -57,6 +58,7 @@ export const data: I18nPageData = {
   en: {
     id: "committee",
     lang: "en",
+    type: "page",
     page: "home",
     name: "Program Committee",
     data: {

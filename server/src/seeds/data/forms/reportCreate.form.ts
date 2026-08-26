@@ -69,6 +69,7 @@ const AuthorItem: I18nFormField[] = [
 export const reportCreateFormConfig: I18nFormConfig<ReportCreate.InitionalValues> = {
   id: "reportCreate",
   name: { ru: "Создание доклада", en: "Create report" },
+  type: "form",
   fields: [
     {
       type: "input",

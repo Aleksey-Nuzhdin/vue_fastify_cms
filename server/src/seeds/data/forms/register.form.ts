@@ -16,6 +16,7 @@ const initionalValues: Register.InitionalValues = {
 export const registerFormConfig: I18nFormConfig<Register.InitionalValues> = {
   id: "register",
   name: { ru: "Регистрация", en: "Registration" },
+  type: "form",
   fields: [
     //step 1
     {

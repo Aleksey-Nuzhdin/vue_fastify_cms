@@ -1,5 +1,5 @@
-export type { FormField, FormConfig, PageData } from '@shared/types/form'
-import type { Lang, PageData } from '@shared/types/form'
+export type { FormField, FormConfig, PageData, ContentType } from '@shared/types/form'
+import type { Lang, PageData, ContentType } from '@shared/types/form'
 
 // Строка или объект с переводами. Plain string = одинаково для всех языков.
 export type I18nString = string | Record<Lang, string>
@@ -77,7 +77,7 @@ export type I18nFormField =
 export interface I18nFormConfig<T = unknown> {
   id: string
   name: I18nString
-  page?:boolean
+  type: ContentType
   initionalValues: T
   fields: I18nFormField[]
 }

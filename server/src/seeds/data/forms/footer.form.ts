@@ -59,7 +59,7 @@ const socialItem: I18nFormField[] = [
 
 export const footerFormConfig: I18nFormConfig<Footer.InitionalValues> = {
   id: "footer",
-  page: true,
+  type: "page",
   name: { ru: "Подвал", en: "Footer" },
   fields: [
     {

@@ -1,7 +1,7 @@
 import { FastifyRequest } from 'fastify'
 import { ContentService } from './content.service'
 import { notFoundError } from '../../common/errors'
-import type { Lang } from '@shared/types/form'
+import type { Lang, ContentType } from '@shared/types/form'
 import type { PageDataDto } from './content.types'
 
 const DEFAULT_LANG: Lang = 'ru'
@@ -13,22 +13,28 @@ function parseLang(raw?: string): Lang {
   return DEFAULT_LANG
 }
 
+// Неизвестное значение = фильтра нет (отдаём всё), как было с ?page= до разделения
+function parseContentType(raw?: string): ContentType | undefined {
+  if (raw === 'page' || raw === 'content' || raw === 'form') return raw
+  return undefined
+}
+
 export function createContentController(service: ContentService) {
   return {
     getPageDataList: (request: FastifyRequest<{ Querystring: LangQuery }>) => {
       const lang = parseLang(request.query.lang)
       return service.getPageDataList({ lang })
     },
-    getFormConfigList: (request: FastifyRequest<{ Querystring: LangQuery & { page?: string } }>) => {
+    getFormConfigList: (request: FastifyRequest<{ Querystring: LangQuery & { type?: string } }>) => {
       const lang = parseLang(request.query.lang)
-      const page = request.query.page === 'true' ? true : request.query.page === 'false' ? false : undefined
-      
-      return service.getFormConfigList(lang, page)
+      const type = parseContentType(request.query.type)
+
+      return service.getFormConfigList(lang, type)
     },
-    getFormConfigById: (request: FastifyRequest<{ Params: { id: string }; Querystring: LangQuery & { page?: string } }>) => {
+    getFormConfigById: (request: FastifyRequest<{ Params: { id: string }; Querystring: LangQuery & { type?: string } }>) => {
       const lang = parseLang(request.query.lang)
-      const page = request.query.page === 'true' ? true : request.query.page === 'false' ? false : undefined
-      return service.getFormConfigById(request.params.id, lang, page)
+      const type = parseContentType(request.query.type)
+      return service.getFormConfigById(request.params.id, lang, type)
     },
     getPagesDataById: (request: FastifyRequest<{ Params: { id: string }; Querystring: LangQuery }>) => {
       const lang = parseLang(request.query.lang)

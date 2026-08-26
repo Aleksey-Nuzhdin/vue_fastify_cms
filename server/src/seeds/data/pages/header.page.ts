@@ -6,6 +6,7 @@ export const data: I18nPageData = {
     id,
     page: "",
     lang: "ru",
+    type: "page",
     name: "Шапка",
     data: {
       sections: [
@@ -19,6 +20,7 @@ export const data: I18nPageData = {
     id,
     page:"",
     lang: "en",
+    type: "page",
     name: "Header",
     data: {
       sections: [

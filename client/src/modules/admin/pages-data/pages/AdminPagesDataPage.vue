@@ -22,7 +22,7 @@ const selectedLang = ref<Lang>('ru')
 // Список page-конфигов
 const { data: pagesList, isLoading: isListLoading } = useQuery({
   queryKey: ['admin-pages-list', appLang],
-  queryFn: () => pagesDataAdminApi.fetchConfigList(appLang.value, true),
+  queryFn: () => pagesDataAdminApi.fetchConfigList(appLang.value, 'page'),
 })
 
 // Выбранная page

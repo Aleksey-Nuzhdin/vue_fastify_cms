@@ -246,6 +246,7 @@
     },
     "pagesData": {
       "pagesTitle": "Страницы",
+      "dataTitle": "Данные",
       "selectPagePlaceholder": "Выберите страницу из списка",
       "saving": "Сохранение...",
       "saveSuccess": "Данные успешно сохранены",

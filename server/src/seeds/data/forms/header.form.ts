@@ -30,7 +30,7 @@ const sectionItem: I18nFormField[] = [{
 
 export const loginFormConfig: I18nFormConfig<Header.InitionalValues> = {
   id: "header",
-  page: true,
+  type: "page",
   name: { ru: "Шапка", en: "Header" },
   fields: [{
     type: "array",

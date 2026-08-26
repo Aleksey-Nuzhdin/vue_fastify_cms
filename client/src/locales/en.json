@@ -246,6 +246,7 @@
     },
     "pagesData": {
       "pagesTitle": "Pages",
+      "dataTitle": "Date",
       "selectPagePlaceholder": "Select a page from the list",
       "saving": "Saving...",
       "saveSuccess": "Data saved successfully",

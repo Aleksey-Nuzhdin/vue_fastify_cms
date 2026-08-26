@@ -17,6 +17,7 @@ const initionalValues: Profile.InitionalValues = {
 export const profileFormConfig: I18nFormConfig<Profile.InitionalValues> = {
   id: "profile",
   name: { ru: "Профиль", en: "Profile" },
+  type: "form",
   fields: [
      {
       type: "input",

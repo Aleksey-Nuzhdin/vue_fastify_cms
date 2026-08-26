@@ -10,6 +10,7 @@ const formValue = ref({})
 const formConfig = ref<FormConfig>({
   id: 'test',
   name:t('test.form.name'),
+  type: 'form',
   initionalValues:{},
   fields: [{
       type: "input",
@@ -131,6 +132,7 @@ const arrayItem3 = ref<FormField[]>([{
 const generatorConfig = ref<FormConfig>({
   id: 'test',
   name:t('test.form.name'),
+  type: 'form',
   initionalValues:{},
   fields: [{
       type: "input",

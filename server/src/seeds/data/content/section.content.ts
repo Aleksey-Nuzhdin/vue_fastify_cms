@@ -4,7 +4,7 @@ export const data: I18nPageData = {
   ru: {
     id: "section",
     lang: "ru",
-    type: "list",
+    type: "content",
     name: "Секции",
     data: {
       items: [
@@ -22,7 +22,7 @@ export const data: I18nPageData = {
   en: {
     id: "section",
     lang: "en",
-    type: "list",
+    type: "content",
     name: "Sections",
     data: {
       items: [

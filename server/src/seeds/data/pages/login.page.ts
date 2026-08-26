@@ -4,6 +4,7 @@ export const data: I18nPageData = {
   ru: {
     id: "page-login",
     lang: "ru",
+    type: "page",
     page: "login",
     name: "Логин",
     data: {
@@ -14,6 +15,7 @@ export const data: I18nPageData = {
   en: {
     id: "page-login",
     lang: "en",
+    type: "page",
     page: "login",
     name: "Login",
     data: {

@@ -48,7 +48,7 @@ export function expandFormConfig(config: I18nFormConfig): FormConfig[] {
     id: config.id,
     lang,
     name: resolveString(config.name, lang),
-    ...(config.page !== undefined && { page: config.page }),
+    type: config.type,
     initionalValues: config.initionalValues,
     fields: config.fields.map(f => resolveField(f, lang)),
   }))

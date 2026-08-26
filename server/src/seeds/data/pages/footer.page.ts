@@ -6,6 +6,7 @@ export const data: I18nPageData = {
     id,
     page: "",
     lang: "ru",
+    type: "page",
     name: "Подвал",
     data: {
       nav: {
@@ -34,6 +35,7 @@ export const data: I18nPageData = {
     id,
     page: "",
     lang: "en",
+    type: "page",
     name: "Footer",
     data: {
       nav: {
