@@ -259,11 +259,16 @@
       "planPlaceholder": "Тариф",
       "planAll": "Все",
       "empty": "Список пуст",
-      "roleLabel": "Роль",
-      "rolePlaceholder": "Выберите роль",
+      "rolesLabel": "Роли",
+      "rolesPlaceholder": "Выберите роли",
       "roles": {
         "admin": "Админ",
-        "user": "Пользователь"
+        "user": "Пользователь",
+        "contestCurator": "Куратор конкурса",
+        "fairCurator": "Куратор ярмарки",
+        "contentCurator": "Куратор контента",
+        "seasonCurator": "Куратор сезона",
+        "superAdmin": "Супер-админ"
       },
       "editTitle": "Редактирование пользователя",
       "deleteTitle": "Удаление пользователя",

@@ -10,7 +10,7 @@ export type PageData = Page<ProfilePageData>
 
 export interface InitionalValues {
   _id: string
-  role: UserRole
+  roles: UserRole[]
   name: string
   email: string
   phone: string

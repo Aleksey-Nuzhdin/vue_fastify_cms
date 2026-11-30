@@ -259,11 +259,16 @@
       "planPlaceholder": "Plan",
       "planAll": "All",
       "empty": "List is empty",
-      "roleLabel": "Role",
-      "rolePlaceholder": "Select a role",
+      "rolesLabel": "Roles",
+      "rolesPlaceholder": "Select roles",
       "roles": {
         "admin": "Admin",
-        "user": "User"
+        "user": "User",
+        "contestCurator": "Contest curator",
+        "fairCurator": "Fair curator",
+        "contentCurator": "Content curator",
+        "seasonCurator": "Season curator",
+        "superAdmin": "Super admin"
       },
       "editTitle": "Edit user",
       "deleteTitle": "Delete user",

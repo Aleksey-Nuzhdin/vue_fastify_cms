@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { tokenStorage } from '@/shared/lib'
 import { authApi } from './auth.api'
 import type { AuthUser, LoginRequest, RegistrationDto, UserRole } from './auth.types'
-import { USER_ROLES } from '@shared/constants'
+import { USER_ROLES, canAccess, type AccessRule } from '@shared/constants'
 
 const normalizeEmail = (email?:string) => (email ?? '').trim().toLowerCase()
 
@@ -18,7 +18,7 @@ const EMPTY_USER: AuthUser = {
   _id: '',
   email: '',
   name: '',
-  role: 'user',
+  roles: ['user'],
   avatar: '',
   phone: '',
   city: '',
@@ -45,7 +45,10 @@ function pickUserFields(data: Partial<AuthUser>): Partial<AuthUser> {
   }
 
   // Спец-поля с отдельной валидацией
-  if (data.role && USER_ROLES.includes(data.role)) res.role = data.role
+  if (Array.isArray(data.roles)) {
+    const roles = data.roles.filter(role => USER_ROLES.includes(role))
+    if (roles.length) res.roles = roles
+  }
   if (Array.isArray(data.interests)) res.interests = data.interests
 
   return res
@@ -63,12 +66,22 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Getters
   const isAuth = computed(() => !!user.value)
-  // admin и superAdmin — полноправные хозяева админки: как canAccess
-  // на сервере, суперадмин проходит любое правило (полномочия — в ACCESS)
+  // Набор ролей пользователя — единственный источник для проверок прав.
+  // Права суммируются; что даёт каждая роль — в ACCESS (shared/constants)
+  const roles = computed<UserRole[]>(() => user.value?.roles ?? [])
+
+  // Единственная точка проверки прав на клиенте: её зовут гард роутера,
+  // а в карточке C-07 на неё же сядут usePermissions и директива v-can.
+  // Правило — ключ таблицы ACCESS либо сырой список ролей
+  function can(rule: AccessRule): boolean {
+    return canAccess(roles.value, rule)
+  }
+
+  // TODO(C-07): уходят вместе с переводом меню и карточек на can/v-can
   const isAdmin = computed(() =>
-    user.value?.role === 'admin' || user.value?.role === 'superAdmin'
+    roles.value.includes('admin') || roles.value.includes('superAdmin')
   )
-  const isNoRoleUser = computed(() => user.value?.role &&user.value?.role !== 'user')
+  const isNoRoleUser = computed(() => roles.value.some(role => role !== 'user'))
 
   // Actions
 
@@ -181,7 +194,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   function checkRole(checkRoles:UserRole[]){
-    return checkRoles.includes(user.value?.role || 'user')
+    // TODO(C-07): уходит вместе с isAdmin/isNoRoleUser — проверки прав
+    // переносятся на can() по ключам ACCESS
+    return checkRoles.some(role => roles.value.includes(role))
   }
 
   return {
@@ -191,10 +206,12 @@ export const useAuthStore = defineStore('auth', () => {
 
     // Getters
     isAuth,
+    roles,
     isAdmin,
     isNoRoleUser,
 
     // Actions
+    can,
     updateUser,
     login,
     register,

@@ -30,7 +30,7 @@ export function createUsersController(service: UsersService) {
     },
 
     delete: async (request: FastifyRequest<{ Params: IdParam }>, reply: FastifyReply) => {
-      await service.delete(request.params.id)
+      await service.delete(request.params.id, request.user)
       return reply.status(204).send()
     },
   }

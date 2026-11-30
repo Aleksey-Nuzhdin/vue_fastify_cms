@@ -9,6 +9,7 @@ import { useAdminUser } from '../composables/useAdminUser'
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup'
 import { useConfigData } from '@/shared/composables/content/useConfigData'
 import { useAuthStore } from '@/modules/auth'
+import { USER_ROLES } from '@shared/constants'
 
 import type { Profile } from '@shared/types/form/pages'
 import type { ReturnUser } from './../admin.users.type'
@@ -58,15 +59,22 @@ const formConfig = computed(() => {
   //   placeholder:'Введите новый пароль',
   //   options:{ type:'password' }
   // })
+  // Ролей может быть несколько: права суммируются (см. ACCESS).
+  // Список строится из USER_ROLES, а не руками: иначе новая роль молча
+  // выпадает из админки
   res.fields.push({
-    field: 'role',
-    label: t('admin.users.roleLabel'),
-    type:'select',
-    placeholder: t('admin.users.rolePlaceholder'),
+    field: 'roles',
+    label: t('admin.users.rolesLabel'),
+    type:'multi-select',
+    placeholder: t('admin.users.rolesPlaceholder'),
     // superAdmin в списке не предлагаем: выдача этой роли — только суперадмину
-    // (users:grantSuperAdmin в ACCESS); серверная проверка появится в карточке
-    // многоролевости, UI не должен уметь слать её раньше
-    options:{ options: [{value:'admin', title:t('admin.users.roles.admin')}, {value:'user', title:t('admin.users.roles.user')}, ] }
+    // (users:grantSuperAdmin в ACCESS); сервер все равно режет её в sanitizeRoles,
+    // UI не должен уметь слать её раньше. seasonCurator — та же логика
+    options:{ options: USER_ROLES
+      .filter(role => role !== 'superAdmin')
+      .filter(role => role !== 'seasonCurator')
+      .map(role => ({ value: role, title: t(`admin.users.roles.${role}`) }))
+    }
   })
   return res
 })

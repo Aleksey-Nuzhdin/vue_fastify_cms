@@ -12,6 +12,7 @@ import type { TemplateData, DataMailer } from 'src/services/mailer/mailer.type'
 // import { buildUpdate } from '../../common/utils/buildUpdate'
 
 import authConfig from '../../configs/auth.config'
+import { revokeUserTokens } from '../../common/utils/revokeUserTokens'
 
 type AuthUserFromToken = PayloadAccess | PayloadRefresh
 
@@ -143,8 +144,7 @@ export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:
       const accessUser:AuthUserFromToken = {
         _id: user._id.toString(),
         email: user.email,
-        name: user.name,
-        role: user.role,
+        roles: user.roles,
         type: 'access',
         uuid: accessUuid
       }
@@ -249,14 +249,7 @@ export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:
       const user = await usersRepository.findById(userId)
       if( !user ) throw notFoundError('User', userId)
 
-      const pattern = `user:${userId}:token:*`
-      let cursor = '0'
-
-      do {
-        const [next, keys] = await redis.scan(cursor, 'MATCH', pattern, 'COUNT', 100)
-        cursor = next
-        if (keys.length) await redis.unlink(...keys)
-      } while (cursor !== '0')
+      await revokeUserTokens(redis, userId)
     },
 
     async checkEmail(email:string){
@@ -289,7 +282,7 @@ export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:
         phone: phone,
         email,
         password: hashPassword,
-        role:'user',
+        roles:['user'],
       }
       const createdUser = await usersRepository.create(userCreate)
 

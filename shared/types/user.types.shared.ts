@@ -7,7 +7,9 @@ export interface UserBase<IdType = string> {
   _id: IdType
   email: string
   password: string
-  role: UserRole
+  // Набор ролей, а не одна: права суммируются. Пустой массив = обычный
+  // пользователь. Что даёт каждая роль — в ACCESS (shared/constants)
+  roles: UserRole[]
   avatar:string
   name: string
   // Нейтральный демо-набор полей: показывает разные типы инпутов FormGenerator

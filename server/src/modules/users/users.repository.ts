@@ -52,7 +52,7 @@ export function createUsersRepository(db: Db) {
       const result = await collection.insertOne({
         ...data,
         avatar:'',
-        role: data.role || 'user',
+        roles: data.roles?.length ? data.roles : ['user'],
         createdAt: +new Date(),
         updatedAt: +new Date(),
       })

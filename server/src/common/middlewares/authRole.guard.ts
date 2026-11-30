@@ -17,9 +17,7 @@ export function authRoleGuard(rule?: AccessRule) {
     // Проверяем что это access токен, а не refresh
     if (user.type !== 'access') throw unauthorizedError('Invalid token')
 
-    // TODO(C-02): до многоролевости JWT-поле — единственная role; после
-    // перевода users на roles[] мост убрать, оставив только user.roles
-    const roles = user.roles ?? (user.role ? [user.role] : [])
+    const roles = user.roles
 
     // если что-то поменяли в sign()
     if (!user._id || !user.email || !roles.length || !user.uuid) throw unauthorizedError('Invalid token')

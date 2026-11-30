@@ -11,7 +11,7 @@ const initionalValues: Profile.InitionalValues = {
   bio:"",
   city:"",
   _id:'',
-  role:'user',
+  roles:['user'],
 }
 
 export const profileFormConfig: I18nFormConfig<Profile.InitionalValues> = {

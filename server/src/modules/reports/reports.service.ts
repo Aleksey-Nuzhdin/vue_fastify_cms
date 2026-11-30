@@ -26,10 +26,10 @@ const MAX_LIMIT = 100
 // Права модерации описаны ключами ACCESS (кто именно — решает таблица, а не
 // список литералов здесь): reports:moderate — видеть чужие доклады и менять
 // их статус, reports:write — править/удалять чужие целиком
-const canModerate = (role: UserRole) => canAccess([role], 'reports:moderate')
-const canWrite = (role: UserRole) => canAccess([role], 'reports:write')
+const canModerate = (roles: UserRole[]) => canAccess(roles, 'reports:moderate')
+const canWrite = (roles: UserRole[]) => canAccess(roles, 'reports:write')
 // Модератор без права правки: у чужого доклада доступен только статус
-const isStatusOnly = (role: UserRole) => canModerate(role) && !canWrite(role)
+const isStatusOnly = (roles: UserRole[]) => canModerate(roles) && !canWrite(roles)
 
 export function createReportsService(repo: ReportsRepository) {
   const fsStorage = fsStorageService()
@@ -49,7 +49,7 @@ export function createReportsService(repo: ReportsRepository) {
     {
       const {skip, limit, title, authorName, authorEmail, userEmail, userId, userName, status} = params
       
-      // if( userId !== undefined && performedBy.role !== 'admin' ){
+      // if( userId !== undefined && !canWrite(performedBy.roles) ){
       //   throw validationError('User id is not valid')
       // }
       const findQuery: GetReportsQuery = {
@@ -65,7 +65,7 @@ export function createReportsService(repo: ReportsRepository) {
       }
 
       //Если модератор, то можно просматривать все отчеты
-      if( !canModerate(performedBy.role) ){
+      if( !canModerate(performedBy.roles) ){
         findQuery.userId = performedBy._id
       }
       
@@ -79,7 +79,7 @@ export function createReportsService(repo: ReportsRepository) {
     },
 
     create: async (data: CreateReportPayload, performedBy: PayloadAccess): Promise<Report> => {
-      if(!canWrite(performedBy.role) && data.userId.toString() !== performedBy._id){
+      if(!canWrite(performedBy.roles) && data.userId.toString() !== performedBy._id){
         throw validationError('User id is not valid')
       }
         
@@ -102,15 +102,15 @@ export function createReportsService(repo: ReportsRepository) {
       const report = await repo.findById(id)
       if(!report) throw notFoundError('Report', id)
 
-      // Чужой доклад — только модераторам. Роль берётся из токена;
+      // Чужой доклад — только модераторам. Роли берутся из токена;
       // какие статусы кому можно, решает контроллер (reports.controller.ts)
-      if( !canModerate(performedBy.role) && report.userId.toString() !== performedBy._id){
+      if( !canModerate(performedBy.roles) && report.userId.toString() !== performedBy._id){
         throw validationError('User is not valid')
       }
 
 
       //Если модератор без права правки, то можно поменять только статус у чужого доклада
-      if( isStatusOnly(performedBy.role) && report.userId.toString() !== performedBy._id){
+      if( isStatusOnly(performedBy.roles) && report.userId.toString() !== performedBy._id){
         const dataUpdate = buildUpdate<UpdateReportData>({
           status: data.status,
           title: null,
@@ -158,7 +158,7 @@ export function createReportsService(repo: ReportsRepository) {
     delete: async (id: string, performedBy: PayloadAccess) => {
       const report = await repo.findById(id)
       if (!report) throw notFoundError('Report', id)
-      if (!canWrite(performedBy.role) && report.userId.toString() !== performedBy._id){
+      if (!canWrite(performedBy.roles) && report.userId.toString() !== performedBy._id){
         throw validationError('User id is not valid')
       }
 

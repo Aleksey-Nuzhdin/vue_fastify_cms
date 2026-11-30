@@ -1,5 +1,4 @@
 // common/auth/auth.types.ts
-import { UserRole } from '../users/users.types'
 import type { AuthUser, UserBase } from '@shared/types'
 export type {LoginRequest, LoginResponse, RegistrationDto, AuthUser} from '@shared/types'
 
@@ -8,12 +7,11 @@ export interface ResponseRegister {
   emailSent: boolean
 }
 
-export interface PayloadAccess extends Pick<UserBase, 'name' | 'email' | 'role' | '_id'> {
+// Имя в токене не носим: права решают только roles, а анкетные поля читаются
+// из БД по _id. Что лежит в payload — см. getAccessAndRefreshTokens
+export interface PayloadAccess extends Pick<UserBase, 'email' | 'roles' | '_id'> {
   type: 'access'
   uuid: string
-  // TODO(C-02): при многоролевости payload перейдёт на roles[], role исчезнет;
-  // до этого guard собирает массив из единственной role (см. authRole.guard.ts)
-  roles?: UserRole[]
 }
 
 export interface PayloadRefresh extends Pick<UserBase, '_id'> {

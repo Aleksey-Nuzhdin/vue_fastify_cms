@@ -6,8 +6,8 @@ interface ProfileBase
 
 export interface ProfileResponse extends ProfileBase {}
 
-export interface UpdateProfileDto 
-  extends Partial<Omit<ProfileBase, '_id' | 'role' | 'email'>> {}
+export interface UpdateProfileDto
+  extends Partial<Omit<ProfileBase, '_id' | 'roles' | 'email'>> {}
 
 export interface UpdateProfileResponse extends ProfileBase {}
 

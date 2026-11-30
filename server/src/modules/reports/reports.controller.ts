@@ -105,7 +105,7 @@ export function createReportsController(service: ReportsService) {
     update: async (request: FastifyRequest<{ Params: IdParam }>) => {
 
       const userId = request.user._id
-      const role = request.user.role
+      const roles = request.user.roles
       const id = request.params.id
       function isBodyKey(key: string): key is keyof UpdateReportDto {
         return ['section','title', 'description', 'fileAnnotation'].includes(key)
@@ -142,7 +142,7 @@ export function createReportsController(service: ReportsService) {
 
           // Публиковать и отклонять — только модераторы (reports:moderate);
           // список ролей живёт в ACCESS, а не здесь
-          if(canAccess([role], 'reports:moderate')){
+          if(canAccess(roles, 'reports:moderate')){
             if(part.value === 'published') payload.status = 'published'
             if(part.value === 'rejected') payload.status = 'rejected'
           }

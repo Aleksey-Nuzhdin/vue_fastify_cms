@@ -26,7 +26,7 @@ export function createProfileService(repository: UsersRepository) {
         email: user.email,
         name: user.name,
         avatar: user.avatar,
-        role: user.role,
+        roles: user.roles,
         phone: user.phone,
         city: user.city,
         interests: user.interests,

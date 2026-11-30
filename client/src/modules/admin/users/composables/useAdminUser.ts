@@ -28,7 +28,7 @@ export function useAdminUser(id:string){
       bio: data.bio ?? null,
       plan: data.plan ?? null,
       password: data.password ?? null,
-      role: data.role ?? null,
+      roles: data.roles ?? null,
     })
 
     try {

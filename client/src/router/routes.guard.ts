@@ -37,9 +37,10 @@ export function setupGuards(router: Router): void {
     }
 
     // Проверка ролей. user здесь заведомо не null: роут с roles требует авторизации,
-    // неавторизованного развернуло блоком выше
+    // неавторизованного развернуло блоком выше. TODO(C-07): meta.roles уходит,
+    // проверка переезжает на meta.access + authStore.can()
     if (allowedRoles && authStore.user) {
-      const hasRole = allowedRoles.includes(authStore.user.role)
+      const hasRole = allowedRoles.some(role => authStore.user!.roles.includes(role))
       if (!hasRole){
         const redirect = to.meta.roleRedirect
         if( redirect ) return redirect

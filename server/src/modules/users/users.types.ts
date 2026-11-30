@@ -5,7 +5,7 @@ import type { UserBase, UserRole, CreateUserDto, UpdateUserDto} from '@shared/ty
 export interface User extends Omit<UserBase<ObjectId>, '_id'> {}
 
 interface UserWritable extends ExplicitPick<User,
-  'role' | 'email' |'name' | 'password' |
+  'roles' | 'email' |'name' | 'password' |
   'phone'| 'city' | 'interests' | 'plan' |
   'company' | 'bio',
 

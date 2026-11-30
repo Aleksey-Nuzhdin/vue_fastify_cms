@@ -7,7 +7,7 @@ import { CreateUserDto, GetUsersQuery } from './users.types'
 
 export async function usersRoutes(app: FastifyInstance) {
   const repo = createUsersRepository(app.mongo.db)
-  const service = createUsersService(repo)
+  const service = createUsersService(repo, app.redis)
   const controller = createUsersController(service)
 
   app.register(async (adminApp) => {
