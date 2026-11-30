@@ -50,9 +50,6 @@ export const ACCESS = {
   'lists:panel': ['contentCurator'],
   'lists:write': [],
   'lists:program': ['contentCurator'],
-  // Контент-модуль ядра VFC (PATCH /data/update) — до тонкой раздачи
-  // по типу документа (canEditContent) в карточке контент-модуля
-  'content:panel': [],
 
   // Конструктор страниц. Раздел открыт куратору ярмарки, но внутри ему видна
   // только его страница; создавать, удалять страницы и менять slug — админ

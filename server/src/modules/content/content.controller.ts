@@ -45,7 +45,7 @@ export function createContentController(service: ContentService) {
       return service.getPageDataByPage(request.params.page, lang)
     },
     updatePageData: async (request: FastifyRequest<{ Params: { id: string }, Body: PageDataDto }>) => {
-      const result = await service.updatePageData(request.params.id, request.body)
+      const result = await service.updatePageData(request.params.id, request.body, request.user)
       if (!result) throw notFoundError('Page', request.params.id)
       return result
     },

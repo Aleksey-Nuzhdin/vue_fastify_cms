@@ -30,14 +30,14 @@ export function createContentRepository(db: Db) {
       if (type != null) filter.type = type
       return collectionConfigs.findOne(filter)
     },
-    updatePageData: async (id: string, data: PageDataDto) => {      
-      const updatedPage = {
-        ...data,
-        updatedAt: +new Date
-      }
+    getPageDataByObjectId: (id: string) =>
+      collectionPages.findOne({ _id: toObjectId(id, 'Page id') }),
+    // Пишется только data: id, type, page, lang — служебные поля, по id и type
+    // решается, кому документ доступен, их из админки менять нельзя
+    updatePageData: async (id: string, data: PageDataDto['data']) => {
       return collectionPages.findOneAndUpdate(
         { _id: toObjectId(id, 'Page id') },
-        { $set: updatedPage },
+        { $set: { data, updatedAt: +new Date } },
         { returnDocument: 'after' }
       )
     }

@@ -31,7 +31,7 @@ export function createMailer(log: FastifyBaseLogger) {
       subject: data.subject,
       text: data.text || '',
       email_from: data.email_from || process.env.MAILER_FROM || '',
-      name_from: data.name_from || process.env.MAILER_FROM || '',
+      name_from: data.name_from || process.env.MAILER_NAME || process.env.MAILER_FROM || '',
       template,
       attachments,
     }

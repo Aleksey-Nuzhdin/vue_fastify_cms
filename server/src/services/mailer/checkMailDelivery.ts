@@ -15,7 +15,7 @@ export async function checkMailDelivery() {
       template: '',
       attachments: [],
       email_from: from,
-      name_from: from,
+      name_from: process.env.MAILER_NAME || from,
     })
     console.log('[mailer] Delivery check sent — check inbox at', from, 'for SPF/DKIM report')
   } catch (err) {
