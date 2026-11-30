@@ -3,7 +3,7 @@ import { FastifyInstance } from 'fastify'
 import { createContentRepository } from './content.repository'
 import { createContentService } from './content.service'
 import { createContentController } from './content.controller'
-import { guardAdmin } from '../../common/middlewares/authRole.guard'
+import { requireAccess } from '../../common/middlewares/authRole.guard'
 
 import type { PageDataDto } from './content.types'
 
@@ -18,5 +18,5 @@ export async function contentRoutes(app: FastifyInstance) {
     app.get('/data/item/:id', controller.getPagesDataById)
     app.get('/config/list', controller.getFormConfigList)
     app.get('/config/item/:id', controller.getFormConfigById)
-    app.patch<{ Params: { id: string }, Body: PageDataDto }>('/data/update/:id', guardAdmin, controller.updatePageData)
+    app.patch<{ Params: { id: string }, Body: PageDataDto }>('/data/update/:id', { preHandler: [requireAccess('content:panel')] }, controller.updatePageData)
 } 

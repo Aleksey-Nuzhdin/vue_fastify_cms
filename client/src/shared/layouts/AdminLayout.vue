@@ -15,7 +15,7 @@ const authStore = useAuthStore()
     <template #subNav>
       <div class="admin-layout__nav">
         <RouterLink to="/admin/pages-data" v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin'])"
+          v-if="authStore.checkRole(['admin', 'superAdmin'])"
         >
           <BaseButton
             color="accent"
@@ -24,7 +24,7 @@ const authStore = useAuthStore()
           >{{ t('nav.pagesData') }}</BaseButton>
         </RouterLink>
         <RouterLink to="/admin/files"  v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin'])"
+          v-if="authStore.checkRole(['admin', 'superAdmin'])"
         >
           <BaseButton
             color="accent"
@@ -33,7 +33,7 @@ const authStore = useAuthStore()
           >{{ t('nav.files') }}</BaseButton>
         </RouterLink>
         <RouterLink to="/admin/reports"  v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin', 'vereficator'])"
+          v-if="authStore.checkRole(['admin', 'superAdmin'])"
         >
           <BaseButton
             color="accent"
@@ -42,7 +42,7 @@ const authStore = useAuthStore()
           >{{ t('nav.reports') }}</BaseButton>
         </RouterLink>
         <RouterLink to="/admin/users"  v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin', 'vereficator'])"
+          v-if="authStore.checkRole(['admin', 'superAdmin'])"
         >
           <BaseButton
             color="accent"

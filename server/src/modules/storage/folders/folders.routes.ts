@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify'
-import { guardAdmin } from '../../../common/middlewares/authRole.guard'
+import { guardAdmin, requireAccess } from '../../../common/middlewares/authRole.guard'
 import { createFoldersService } from './folders.service'
 import { createFoldersController } from './folders.controller'
 import { createFoldersRepository } from '../folders/folders.repository'
@@ -14,11 +14,17 @@ export async function folderRouter(app: FastifyInstance) {
   const service = createFoldersService(repo, filesRepo)
   const controller = createFoldersController(service)
 
+  // storage:read уже проверен хуком storageRouter
   app.get('/all', guardAdmin, controller.getAll)
   app.get('/item/:id', controller.getFolderView)
   app.get('/parent/:id', controller.getListByParentId)
-  app.post('/create', controller.create)
-  app.delete('/delete/:id', controller.delete)
-  app.patch('/update/:id', controller.update)
+
+  app.register(async (writer) => {
+    writer.addHook('preHandler', requireAccess('storage:write'))
+
+    writer.post('/create', controller.create)
+    writer.delete('/delete/:id', controller.delete)
+    writer.patch('/update/:id', controller.update)
+  })
   //TD Добавить обновление файла ( с сохранением обсалютного пути )
 }

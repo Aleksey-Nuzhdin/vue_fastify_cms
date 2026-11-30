@@ -83,7 +83,7 @@ const reportSetStatus = async (status: "draft" | "published" | "rejected" | "wai
     <div class="admin-report-card__actions">
       <BaseButton color="accent" icon="edit" @click="opentEditModal" />
       <!-- <BaseButton color="accent" icon="eye-show" /> -->
-      <BaseButton color="error" icon="trash" @click="deletModal.openModal"  v-if="authStore.checkRole(['admin','manager'])"/>
+      <BaseButton color="error" icon="trash" @click="deletModal.openModal"  v-if="authStore.checkRole(['admin','superAdmin'])"/>
     </div>
   </div>
   <BaseModal :id="MODAL_ID" :title="$t('admin.reports.editTitle')">
@@ -92,7 +92,7 @@ const reportSetStatus = async (status: "draft" | "published" | "rejected" | "wai
       <div class="admin-report-card__form-buttons">
         <BaseButton @click="reportSetStatus('published')" color="success">{{ $t('admin.reports.approve') }}</BaseButton>
         <BaseButton @click="reportSetStatus('rejected')" color="error">{{ $t('admin.reports.reject') }}</BaseButton>
-        <BaseButton @click="editReport" color="accent" v-if="authStore.checkRole(['admin','manager'])">{{ $t('common.save') }}</BaseButton>
+        <BaseButton @click="editReport" color="accent" v-if="authStore.checkRole(['admin','superAdmin'])">{{ $t('common.save') }}</BaseButton>
         <BaseButton @click="editModal.closeModal" color="secondary">{{ $t('common.cancel') }}</BaseButton>
       </div>
     </div>

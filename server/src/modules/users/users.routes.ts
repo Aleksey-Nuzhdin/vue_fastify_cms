@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify'
-import { requireAdmin, requireVereficator } from './../../common/middlewares/authRole.guard'
+import { requireAccess } from './../../common/middlewares/authRole.guard'
 import { createUsersService } from './users.service'
 import { createUsersController } from './users.controller'
 import { createUsersRepository } from './users.repository'
@@ -11,24 +11,21 @@ export async function usersRoutes(app: FastifyInstance) {
   const controller = createUsersController(service)
 
   app.register(async (adminApp) => {
-    adminApp.addHook('preHandler', requireAdmin)
+    adminApp.addHook('preHandler', requireAccess('users:panel'))
 
     adminApp.get('/all', controller.getAll)
     adminApp.post('/create', controller.create)
     adminApp.delete('/delete/:id', controller.delete)
     adminApp.patch('/update/:id', controller.update)
-
-
-    
-    // adminApp.get('/item/:id', controller.getById)
-    // adminApp.get('/list', controller.getList)
   })
 
-  app.register(async (vereficatorApp) => {
-    vereficatorApp.addHook('preHandler', requireVereficator)
+  // Чтение — отдельно от admin-CRUD: ключ users:read открывает просмотр
+  // анкет тем ролям, которым нельзя править (куратор конкурса видит, кто
+  // подал заявку)
+  app.register(async (readerApp) => {
+    readerApp.addHook('preHandler', requireAccess('users:read'))
 
-    vereficatorApp.get('/item/:id', controller.getById)
-    vereficatorApp.get('/list', controller.getList)
-    // vereficatorApp.patch('/update/:id', controller.update)
+    readerApp.get('/item/:id', controller.getById)
+    readerApp.get('/list', controller.getList)
   })
-} 
+}

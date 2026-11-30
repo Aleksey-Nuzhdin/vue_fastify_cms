@@ -63,7 +63,10 @@ const formConfig = computed(() => {
     label: t('admin.users.roleLabel'),
     type:'select',
     placeholder: t('admin.users.rolePlaceholder'),
-    options:{ options: [{value:'admin', title:t('admin.users.roles.admin')}, {value:'user', title:t('admin.users.roles.user')}, {value:'vereficator', title:t('admin.users.roles.vereficator')}, ] }
+    // superAdmin в списке не предлагаем: выдача этой роли — только суперадмину
+    // (users:grantSuperAdmin в ACCESS); серверная проверка появится в карточке
+    // многоролевости, UI не должен уметь слать её раньше
+    options:{ options: [{value:'admin', title:t('admin.users.roles.admin')}, {value:'user', title:t('admin.users.roles.user')}, ] }
   })
   return res
 })
@@ -99,7 +102,7 @@ const editUser = async ()=>{
   <div class="admin-user-card__actions">
     <BaseButton color="accent" icon="edit" @click="opentEditModal" />
     <!-- <BaseButton color="accent" icon="eye-show" /> -->
-    <BaseButton color="error" icon="trash" @click="deletModal.openModal" v-if="authStore.checkRole(['admin','manager'])" />
+    <BaseButton color="error" icon="trash" @click="deletModal.openModal" v-if="authStore.checkRole(['admin','superAdmin'])" />
   </div>
 </div>
 <BaseModal :id="MODAL_ID" :title="$t('admin.users.editTitle')">
@@ -110,7 +113,7 @@ const editUser = async ()=>{
     />
     <BaseLoader v-else overlay/>
     <div class="admin-user-card__form-buttons">
-      <BaseButton v-if="authStore.checkRole(['admin','manager'])"
+      <BaseButton v-if="authStore.checkRole(['admin','superAdmin'])"
         @click="editUser" color="accent"
       >{{ $t('common.save') }}</BaseButton>
       <BaseButton @click="editModal.closeModal" color="secondary">{{ $t('common.cancel') }}</BaseButton>

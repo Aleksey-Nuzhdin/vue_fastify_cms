@@ -2,7 +2,7 @@ import { FastifyRequest, FastifyReply } from 'fastify'
 import { ReportsService } from './reports.service'
 import { Readable } from 'stream'
 import { validationError } from '../../common/errors'
-import { UPLOAD_LIMITS } from '@shared/constants'
+import { UPLOAD_LIMITS, canAccess } from '@shared/constants'
 
 import type { 
   CreateReportDto,
@@ -139,8 +139,10 @@ export function createReportsController(service: ReportsService) {
         if( key === 'status'){
           if(part.value === 'draft') payload.status = 'draft'
           if(part.value === 'waiting') payload.status = 'waiting'
-          
-          if(['admin', 'manager', 'vereficator'].includes(role)){
+
+          // Публиковать и отклонять — только модераторы (reports:moderate);
+          // список ролей живёт в ACCESS, а не здесь
+          if(canAccess([role], 'reports:moderate')){
             if(part.value === 'published') payload.status = 'published'
             if(part.value === 'rejected') payload.status = 'rejected'
           }

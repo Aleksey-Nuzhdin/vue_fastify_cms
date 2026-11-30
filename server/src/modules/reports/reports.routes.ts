@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify'
-import { requireAuth, requireAdmin } from '../../common/middlewares/authRole.guard'
+import { requireAuth, requireAccess } from '../../common/middlewares/authRole.guard'
 
 import { createReportsService } from './reports.service'
 import { createReportsController } from './reports.controller'
@@ -12,7 +12,7 @@ export async function reportsRoutes(app: FastifyInstance) {
 
   app.addHook('preHandler', requireAuth)
 
-  
+
   app.get('/list', controller.findList)
   app.get('/item/:id', controller.findById)
   app.post('/create', controller.create)
@@ -20,7 +20,7 @@ export async function reportsRoutes(app: FastifyInstance) {
   app.delete('/delete/:id', controller.delete)
 
   app.register(async (adminApp) => {
-    adminApp.addHook('preHandler', requireAdmin)
+    adminApp.addHook('preHandler', requireAccess('reports:panel'))
     adminApp.get('/all', controller.findAll)
   })
 }

@@ -11,6 +11,9 @@ export interface ResponseRegister {
 export interface PayloadAccess extends Pick<UserBase, 'name' | 'email' | 'role' | '_id'> {
   type: 'access'
   uuid: string
+  // TODO(C-02): при многоролевости payload перейдёт на roles[], role исчезнет;
+  // до этого guard собирает массив из единственной role (см. authRole.guard.ts)
+  roles?: UserRole[]
 }
 
 export interface PayloadRefresh extends Pick<UserBase, '_id'> {

@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify'
-import { requireManager } from '../../common/middlewares/authRole.guard'
+import { requireAccess } from '../../common/middlewares/authRole.guard'
 import { filesRouter } from './files/files.routes'
 import { folderRouter } from './folders/folders.routes'
 import { createFilesRepository } from './files/files.repository'
@@ -14,7 +14,9 @@ export async function storageRouter(app: FastifyInstance) {
   const service = createStorageService(repoFolder, repoFile)
   const contraller = createStorageController(service)
 
-  app.addHook('preHandler', requireManager)
+  // Чтение — всем, кто правит контент с файлами (поля «файл» в формах выбирают
+  // отсюда). Мутации дополнительно закрыты storage:write в files/folders
+  app.addHook('preHandler', requireAccess('storage:read'))
 
   app.get('/folderData/:id', contraller.getFolderData)
   app.register(filesRouter, { prefix: '/files' })

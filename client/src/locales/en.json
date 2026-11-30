@@ -263,8 +263,7 @@
       "rolePlaceholder": "Select a role",
       "roles": {
         "admin": "Admin",
-        "user": "User",
-        "vereficator": "Validator"
+        "user": "User"
       },
       "editTitle": "Edit user",
       "deleteTitle": "Delete user",

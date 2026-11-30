@@ -63,9 +63,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Getters
   const isAuth = computed(() => !!user.value)
-  const isAdmin = computed(() => user.value?.role === 'admin')
-  const isManager = computed(() =>
-    user.value?.role === 'admin' || user.value?.role === 'manager'
+  // admin и superAdmin — полноправные хозяева админки: как canAccess
+  // на сервере, суперадмин проходит любое правило (полномочия — в ACCESS)
+  const isAdmin = computed(() =>
+    user.value?.role === 'admin' || user.value?.role === 'superAdmin'
   )
   const isNoRoleUser = computed(() => user.value?.role &&user.value?.role !== 'user')
 
@@ -191,7 +192,6 @@ export const useAuthStore = defineStore('auth', () => {
     // Getters
     isAuth,
     isAdmin,
-    isManager,
     isNoRoleUser,
 
     // Actions

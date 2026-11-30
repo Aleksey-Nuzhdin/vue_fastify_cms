@@ -78,7 +78,7 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/modules/admin/components/AdminPageLayout.vue'),
     // roleRedirect наследуется детьми, у которых нет своего: терминальный фолбэк для
     // всех, кого админка не приняла — профилю роли не нужны, цепочка отказов обрывается
-    meta: { auth: true, layout: 'admin', roles: ['admin', 'manager', 'vereficator'], roleRedirect:{ name:'profile'} },
+    meta: { auth: true, layout: 'admin', roles: ['admin', 'superAdmin'], roleRedirect:{ name:'profile'} },
     children:[{
       path: '/admin',
       name: 'admin',
@@ -87,30 +87,30 @@ export const routes: RouteRecordRaw[] = [
       path: '/admin/pages-data',
       name: 'admin-pages-data',
       component: () => import('@/modules/admin/pages-data/pages/AdminPagesDataPage.vue'),
-      meta: { title: 'nav.pagesData', roles: ['admin', 'manager'], roleRedirect: { name: 'admin-reports' } },
+      meta: { title: 'nav.pagesData', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin-reports' } },
     },{
       path: '/admin/files',
       name: 'admin-files',
       component: () => import('@/modules/admin/files/pages/AdminFilesPage.vue'),
-      meta: { title: 'nav.files', roles: ['admin', 'manager'], roleRedirect: { name: 'admin-reports' }  },
+      meta: { title: 'nav.files', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin-reports' }  },
 
     },{
       path: '/admin/reports',
       name: 'admin-reports',
       component: () => import('@/modules/admin/reports/pages/AdminReportsPage.vue'),
-      meta: { title: 'Доклады', roles: ['admin', 'manager','vereficator'], roleRedirect: { name: 'admin' } },
+      meta: { title: 'Доклады', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin' } },
     },{
       path: '/admin/users',
       name: 'admin-users',
       component: () => import('@/modules/admin/users/pages/AdminUsersPage.vue'),
-      meta: { title: 'nav.users', roles: ['admin', 'manager', 'vereficator'], roleRedirect: { name: 'admin' } },
+      meta: { title: 'nav.users', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin' } },
     }]
   },
   {
     path: '/test',
     name: 'testPage',
     component: () => import('@/modules/testPage/page/TestPage.vue'),
-    meta: { auth: true, layout: 'default', roles: ['admin'], title: 'Тест' },
+    meta: { auth: true, layout: 'default', roles: ['admin', 'superAdmin'], title: 'Тест' },
   },
   {
     path: '/guard',
