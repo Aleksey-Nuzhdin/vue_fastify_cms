@@ -54,7 +54,13 @@ const webpOptions: sharp.WebpOptions = {
   quality: 80,
 }
 
-async function saveImage(file: MultipartFile, path: string) {
+export type SaveFileOptions = {
+  //Потолок стороны картинки: больше — ужимаем с сохранением пропорций,
+  //меньше — не трогаем. Не задан — сохраняем как есть (админский storage)
+  maxSide?: number
+}
+
+async function saveImage(file: MultipartFile, path: string, options: SaveFileOptions = {}) {
   const folderChunkName = new Date().toISOString().split('T')[0] //yyyy-mm-dd
 
   const uuid = randomUUID()
@@ -62,8 +68,14 @@ async function saveImage(file: MultipartFile, path: string) {
   const folderPath = join(defaultPath, path, folderChunkName, uuid)
 
   await mkdir(folderPath, { recursive: true })
-  
-  await pipeline(file.file, sharp().webp(webpOptions), createWriteStream(join(folderPath, savedFileName)))
+
+  //Ресайз в том же проходе, что и перевод в webp: одно кодирование вместо двух
+  const transform = sharp()
+  if (options.maxSide) {
+    transform.resize(options.maxSide, options.maxSide, { fit: 'inside', withoutEnlargement: true })
+  }
+
+  await pipeline(file.file, transform.webp(webpOptions), createWriteStream(join(folderPath, savedFileName)))
 
   const fullPath = join(folderPath, savedFileName)
 
@@ -235,10 +247,10 @@ export function fsStorageService() {
       await unlink(fullPath).catch(() => {})
     },
 
-    async saveFileInFs(file:MultipartFile, path?:string){    
-      const isImage = file.mimetype.startsWith('image/')  
+    async saveFileInFs(file:MultipartFile, path?:string, options?: SaveFileOptions){
+      const isImage = file.mimetype.startsWith('image/')
       if (isImage) {
-        return saveImage(file, path ?? 'images')
+        return saveImage(file, path ?? 'images', options)
       }
       return saveFile(file, path ?? 'files')
     },
