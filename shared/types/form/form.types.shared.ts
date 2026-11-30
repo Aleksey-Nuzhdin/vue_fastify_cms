@@ -6,6 +6,12 @@ export type Lang = 'ru' | 'en'
 export const SUPPORTED_LANGS: Lang[] = ['ru', 'en']
 export const DEFAULT_LANG: Lang = 'ru'
 
+// Локализация по полю, а не блоком: { ru, en } лежит внутри самого поля.
+// Так в форме админки RU и EN встают в одну строку (object + fieldsList + cols),
+// а не двумя языковыми блоками, между которыми редактор ищет соответствия.
+// Та же идея, что у I18nString в server/src/seeds/seeds.types.ts.
+export type LocalizedString = Record<Lang, string>
+
 // ===== Тип контента =====
 
 // 'page'    — данные конкретной страницы (редактируются в админке, раздел «Страницы»)

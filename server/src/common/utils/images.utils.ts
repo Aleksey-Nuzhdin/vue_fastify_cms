@@ -1,5 +1,5 @@
 import sharp from 'sharp'
-import { IMAGE_MAX_SIDE } from '@shared/constants'
+import { IMAGE_MAX_INPUT_SIDE } from '@shared/constants'
 import { imageTooLargeError, validationError } from '../errors'
 
 import type { MultipartFile } from '@fastify/multipart'
@@ -13,7 +13,9 @@ export function assertIsImage(file: MultipartFile) {
   if (!file.mimetype.startsWith('image/')) throw validationError('File must be an image')
 }
 
-// Потолок разрешения для картинок с пользовательских путей (аватар, доклады).
+// Жёсткий потолок разрешения для картинок с пользовательских путей (аватар,
+// доклады). Всё, что меньше, но больше IMAGE_MAX_SIDE, пропускаем — его
+// ужмёт saveFileInFs с опцией maxSide.
 // Зовётся до сохранения: контроллер уже вызвал part.toBuffer(), повторный вызов
 // отдаёт закешированный буфер и не трогает поток, а sharp читает только
 // заголовок — картинка не декодируется и на диск не попадает.
@@ -33,7 +35,7 @@ export async function assertImageSize(file: MultipartFile) {
 
   if (!width || !height) throw validationError('Invalid image file')
 
-  if (width > IMAGE_MAX_SIDE || height > IMAGE_MAX_SIDE) {
-    throw imageTooLargeError(`Image side must not exceed ${IMAGE_MAX_SIDE}px`)
+  if (width > IMAGE_MAX_INPUT_SIDE || height > IMAGE_MAX_INPUT_SIDE) {
+    throw imageTooLargeError(`Image side must not exceed ${IMAGE_MAX_INPUT_SIDE}px`)
   }
 }
