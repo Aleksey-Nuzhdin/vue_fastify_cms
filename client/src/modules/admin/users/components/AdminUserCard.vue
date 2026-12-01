@@ -8,7 +8,6 @@ import { deepMerge } from '@/shared/composables/utils/useDeepMerge'
 import { useAdminUser } from '../composables/useAdminUser'
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup'
 import { useConfigData } from '@/shared/composables/content/useConfigData'
-import { useAuthStore } from '@/modules/auth'
 import { USER_ROLES } from '@shared/constants'
 
 import type { Profile } from '@shared/types/form/pages'
@@ -20,8 +19,6 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{
   user: ReturnUser
 }>()
-
-const authStore = useAuthStore()
 
 const { t } = useI18n()
 const showPopup = useShowPopup()
@@ -110,7 +107,7 @@ const editUser = async ()=>{
   <div class="admin-user-card__actions">
     <BaseButton color="accent" icon="edit" @click="opentEditModal" />
     <!-- <BaseButton color="accent" icon="eye-show" /> -->
-    <BaseButton color="error" icon="trash" @click="deletModal.openModal" v-if="authStore.checkRole(['admin','superAdmin'])" />
+    <BaseButton color="error" icon="trash" @click="deletModal.openModal" v-can="'users:delete'" />
   </div>
 </div>
 <BaseModal :id="MODAL_ID" :title="$t('admin.users.editTitle')">
@@ -121,7 +118,7 @@ const editUser = async ()=>{
     />
     <BaseLoader v-else overlay/>
     <div class="admin-user-card__form-buttons">
-      <BaseButton v-if="authStore.checkRole(['admin','superAdmin'])"
+      <BaseButton v-can="'users:write'"
         @click="editUser" color="accent"
       >{{ $t('common.save') }}</BaseButton>
       <BaseButton @click="editModal.closeModal" color="secondary">{{ $t('common.cancel') }}</BaseButton>

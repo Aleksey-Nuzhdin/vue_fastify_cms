@@ -71,17 +71,11 @@ export const useAuthStore = defineStore('auth', () => {
   const roles = computed<UserRole[]>(() => user.value?.roles ?? [])
 
   // Единственная точка проверки прав на клиенте: её зовут гард роутера,
-  // а в карточке C-07 на неё же сядут usePermissions и директива v-can.
-  // Правило — ключ таблицы ACCESS либо сырой список ролей
+  // usePermissions и директива v-can. Правило — ключ таблицы ACCESS
+  // либо сырой список ролей
   function can(rule: AccessRule): boolean {
     return canAccess(roles.value, rule)
   }
-
-  // TODO(C-07): уходят вместе с переводом меню и карточек на can/v-can
-  const isAdmin = computed(() =>
-    roles.value.includes('admin') || roles.value.includes('superAdmin')
-  )
-  const isNoRoleUser = computed(() => roles.value.some(role => role !== 'user'))
 
   // Actions
 
@@ -193,12 +187,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  function checkRole(checkRoles:UserRole[]){
-    // TODO(C-07): уходит вместе с isAdmin/isNoRoleUser — проверки прав
-    // переносятся на can() по ключам ACCESS
-    return checkRoles.some(role => roles.value.includes(role))
-  }
-
   return {
     // State
     user,
@@ -207,8 +195,6 @@ export const useAuthStore = defineStore('auth', () => {
     // Getters
     isAuth,
     roles,
-    isAdmin,
-    isNoRoleUser,
 
     // Actions
     can,
@@ -218,6 +204,5 @@ export const useAuthStore = defineStore('auth', () => {
     logout,
     refresh,
     init,
-    checkRole,
   }
 })

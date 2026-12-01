@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import ProfileLayout from './ProfileLayout.vue';
-import { useAuthStore } from '@/modules/auth';
+import { ADMIN_SECTIONS } from '@/modules/admin/admin.sections';
 import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n()
-const authStore = useAuthStore()
 
 </script>
 <template>
@@ -14,41 +13,18 @@ const authStore = useAuthStore()
     </template>
     <template #subNav>
       <div class="admin-layout__nav">
-        <RouterLink to="/admin/pages-data" v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin', 'superAdmin'])"
+        <RouterLink
+          v-for="section in ADMIN_SECTIONS"
+          :key="section.name"
+          :to="section.path"
+          v-slot="{isActive}"
+          v-can="section.access"
         >
           <BaseButton
             color="accent"
             :variant=" isActive ? 'filled' : 'outline'"
             size="lg"
-          >{{ t('nav.pagesData') }}</BaseButton>
-        </RouterLink>
-        <RouterLink to="/admin/files"  v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin', 'superAdmin'])"
-        >
-          <BaseButton
-            color="accent"
-            :variant=" isActive ? 'filled' : 'outline'"
-            size="lg"
-          >{{ t('nav.files') }}</BaseButton>
-        </RouterLink>
-        <RouterLink to="/admin/reports"  v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin', 'superAdmin'])"
-        >
-          <BaseButton
-            color="accent"
-            :variant=" isActive ? 'filled' : 'outline'"
-            size="lg"
-          >{{ t('nav.reports') }}</BaseButton>
-        </RouterLink>
-        <RouterLink to="/admin/users"  v-slot="{isActive}"
-          v-if="authStore.checkRole(['admin', 'superAdmin'])"
-        >
-          <BaseButton
-            color="accent"
-            :variant=" isActive ? 'filled' : 'outline'"
-            size="lg"
-          >{{ t('nav.users') }}</BaseButton>
+          >{{ t(section.titleKey) }}</BaseButton>
         </RouterLink>
       </div>
     </template>

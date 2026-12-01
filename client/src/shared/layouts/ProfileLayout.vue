@@ -54,7 +54,7 @@ withDefaults(defineProps<{
       <div class="container profile-main__container">
         <div class="profile-nav">
           <RouterLink to="/admin"
-            v-if="authStore.isNoRoleUser"
+            v-can="'admin:panel'"
           >
             <BaseButton
               color="primary"

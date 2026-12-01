@@ -14,9 +14,9 @@ export function setupGuards(router: Router): void {
     // Инициализация при первом переходе
     if (!authStore.isAuth || authStore.isLoading) await authStore.init()
 
-    const allowedRoles = to.meta.roles
-    // Наличие roles само по себе требует авторизации — auth: true дублировать не обязательно
-    const isAuthPage = to.meta.auth === true || allowedRoles !== undefined
+    const accessRule = to.meta.access
+    // Наличие access само по себе требует авторизации — auth: true дублировать не обязательно
+    const isAuthPage = to.meta.auth === true || accessRule !== undefined
     const fromPage = (from.name && from) || { name: 'home' }
     const loginPage = { name: 'login', query: { redirect: to.fullPath } }
     const {addPopup} = useShowPopup()
@@ -36,12 +36,10 @@ export function setupGuards(router: Router): void {
       return loginPage
     }
 
-    // Проверка ролей. user здесь заведомо не null: роут с roles требует авторизации,
-    // неавторизованного развернуло блоком выше. TODO(C-07): meta.roles уходит,
-    // проверка переезжает на meta.access + authStore.can()
-    if (allowedRoles && authStore.user) {
-      const hasRole = allowedRoles.some(role => authStore.user!.roles.includes(role))
-      if (!hasRole){
+    // Проверка прав. user здесь заведомо не null: роут с access требует авторизации,
+    // неавторизованного развернуло блоком выше
+    if (accessRule !== undefined && authStore.user) {
+      if (!authStore.can(accessRule)){
         const redirect = to.meta.roleRedirect
         if( redirect ) return redirect
 

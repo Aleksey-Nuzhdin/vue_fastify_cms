@@ -1,4 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '@/modules/auth'
+import { ADMIN_SECTIONS } from '@/modules/admin/admin.sections'
 
 export const routes: RouteRecordRaw[] = [
   // Публичные
@@ -78,45 +80,54 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/modules/admin/components/AdminPageLayout.vue'),
     // roleRedirect наследуется детьми, у которых нет своего: терминальный фолбэк для
     // всех, кого админка не приняла — профилю роли не нужны, цепочка отказов обрывается
-    meta: { auth: true, layout: 'admin', roles: ['admin', 'superAdmin'], roleRedirect:{ name:'profile'} },
+    meta: { auth: true, layout: 'admin', access: 'admin:panel', roleRedirect:{ name:'profile'} },
     children:[{
+      // Вход в админку — первый доступный раздел: у кураторов он разный.
+      // beforeEnter, а не redirect: redirect считается до глобального гарда,
+      // когда при прямом заходе на /admin пользователь ещё не загружен.
+      // Компонент не рендерится никогда — роут всегда уводит дальше
       path: '/admin',
       name: 'admin',
-      redirect: { name: 'admin-pages-data' },
+      component: () => import('@/modules/admin/components/AdminPageLayout.vue'),
+      beforeEnter: () => {
+        const authStore = useAuthStore()
+        const section = ADMIN_SECTIONS.find(item => authStore.can(item.access))
+        return section ? { name: section.name } : { name: 'profile' }
+      },
     },{
       path: '/admin/pages-data',
       name: 'admin-pages-data',
       component: () => import('@/modules/admin/pages-data/pages/AdminPagesDataPage.vue'),
-      meta: { title: 'nav.pagesData', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin-reports' } },
+      meta: { title: 'nav.pagesData', access: 'pagesData:write', roleRedirect: { name: 'admin' } },
     },{
       path: '/admin/files',
       name: 'admin-files',
       component: () => import('@/modules/admin/files/pages/AdminFilesPage.vue'),
-      meta: { title: 'nav.files', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin-reports' }  },
+      meta: { title: 'nav.files', access: 'storage:read', roleRedirect: { name: 'admin' }  },
 
     },{
       path: '/admin/reports',
       name: 'admin-reports',
       component: () => import('@/modules/admin/reports/pages/AdminReportsPage.vue'),
-      meta: { title: 'Доклады', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin' } },
+      meta: { title: 'Доклады', access: 'reports:panel', roleRedirect: { name: 'admin' } },
     },{
       path: '/admin/users',
       name: 'admin-users',
       component: () => import('@/modules/admin/users/pages/AdminUsersPage.vue'),
-      meta: { title: 'nav.users', roles: ['admin', 'superAdmin'], roleRedirect: { name: 'admin' } },
+      meta: { title: 'nav.users', access: 'users:panel', roleRedirect: { name: 'admin' } },
     }]
   },
   {
     path: '/test',
     name: 'testPage',
     component: () => import('@/modules/testPage/page/TestPage.vue'),
-    meta: { auth: true, layout: 'default', roles: ['admin', 'superAdmin'], title: 'Тест' },
+    meta: { auth: true, layout: 'default', access: 'dev:sandbox', title: 'Тест' },
   },
   {
     path: '/guard',
     name: 'guardSuper',
     component: () => import('@/pages/GuardPage.vue'),
-    meta: { auth: true, layout: 'default', roles: [], title: 'Guard' },
+    meta: { auth: true, layout: 'default', access: 'dev:sandbox', title: 'Guard' },
   },
 
   // // Только для админа/менеджера

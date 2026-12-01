@@ -6,7 +6,6 @@ import { useModal } from '@/shared/components/Modal/composables/useModal'
 import { deepMerge } from '@/shared/composables/utils/useDeepMerge'
 import { useAdminReport } from '../composables/useAdminReport'
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup'
-import { useAuthStore } from '@/modules/auth'
 
 import type { ReportBase } from '@shared/types'
 import { ref } from 'vue'
@@ -19,8 +18,6 @@ type ReportData<Id=string,File=string> = ReportBase<Id,File> & { user: { name: s
 const props = defineProps<{
   report: ReportData
 }>()
-
-const authStore = useAuthStore()
 
 const showPopup = useShowPopup()
 const { updateReport, deleteReport } = useAdminReport(props.report._id)
@@ -83,7 +80,7 @@ const reportSetStatus = async (status: "draft" | "published" | "rejected" | "wai
     <div class="admin-report-card__actions">
       <BaseButton color="accent" icon="edit" @click="opentEditModal" />
       <!-- <BaseButton color="accent" icon="eye-show" /> -->
-      <BaseButton color="error" icon="trash" @click="deletModal.openModal"  v-if="authStore.checkRole(['admin','superAdmin'])"/>
+      <BaseButton color="error" icon="trash" @click="deletModal.openModal"  v-can="'reports:write'"/>
     </div>
   </div>
   <BaseModal :id="MODAL_ID" :title="$t('admin.reports.editTitle')">
@@ -92,7 +89,7 @@ const reportSetStatus = async (status: "draft" | "published" | "rejected" | "wai
       <div class="admin-report-card__form-buttons">
         <BaseButton @click="reportSetStatus('published')" color="success">{{ $t('admin.reports.approve') }}</BaseButton>
         <BaseButton @click="reportSetStatus('rejected')" color="error">{{ $t('admin.reports.reject') }}</BaseButton>
-        <BaseButton @click="editReport" color="accent" v-if="authStore.checkRole(['admin','superAdmin'])">{{ $t('common.save') }}</BaseButton>
+        <BaseButton @click="editReport" color="accent" v-can="'reports:write'">{{ $t('common.save') }}</BaseButton>
         <BaseButton @click="editModal.closeModal" color="secondary">{{ $t('common.cancel') }}</BaseButton>
       </div>
     </div>
