@@ -1,16 +1,23 @@
 import type { I18nFormConfig, I18nFormField } from '../../seeds.types'
 import type { Footer } from '@shared/types/form/pages'
 
+const emptyColumn = (): Footer.FooterLinkColumn => ({ title: "", links: [] })
+
 const initionalValues: Footer.InitionalValues = {
-  nav: {
-    title: "",
-    links: []
-  },
-  contacts: {
-    title: "",
-    items: []
-  },
+  nav: emptyColumn(),
+  festival: emptyColumn(),
+  info: emptyColumn(),
   social: []
+}
+
+// Галочка «в новой вкладке» стоит у каждой ссылки: часть пунктов ведёт наружу
+// (соцсети, документы), часть — внутрь сайта, и решает это редактор, а не код
+const blankField: I18nFormField = {
+  type: "checkbox",
+  label: { ru: "В новой вкладке", en: "New tab" },
+  field: "blank",
+  options: { value: true },
+  cols: 3
 }
 
 const navLinkItem: I18nFormField[] = [
@@ -20,7 +27,7 @@ const navLinkItem: I18nFormField[] = [
     placeholder: { ru: "Введите название", en: "Enter title" },
     field: "title",
     options: { type: "text", required: true },
-    cols: 6
+    cols: 4
   },
   {
     type: "input",
@@ -28,9 +35,32 @@ const navLinkItem: I18nFormField[] = [
     placeholder: { ru: "Введите ссылку", en: "Enter link" },
     field: "url",
     options: { type: "text", required: true },
-    cols: 6
-  }
+    cols: 5
+  },
+  blankField
 ]
+
+// Три колонки ссылок отличаются только полем и подписью — состав полей один
+const linkColumn = (field: string, label: { ru: string; en: string }): I18nFormField => ({
+  type: "object",
+  label,
+  field,
+  fieldsList: [
+    {
+      type: "input",
+      label: { ru: "Заголовок", en: "Title" },
+      placeholder: { ru: "Введите заголовок", en: "Enter title" },
+      field: "title",
+      options: { type: "text" }
+    },
+    {
+      type: "array",
+      label: { ru: "Ссылки", en: "Links" },
+      field: "links",
+      arrayItem: navLinkItem
+    }
+  ]
+})
 
 const socialItem: I18nFormField[] = [
   {
@@ -42,10 +72,10 @@ const socialItem: I18nFormField[] = [
       options: [
         { value: "vk", title: "VK" },
         { value: "tg", title: "Telegram" },
-        { value: "didya_maior", title: "Буэ-макс" }
+        { value: "didya_maior", title: "MAX" }
       ]
     },
-    cols: 6
+    cols: 4
   },
   {
     type: "input",
@@ -53,8 +83,9 @@ const socialItem: I18nFormField[] = [
     placeholder: { ru: "Введите URL", en: "Enter URL" },
     field: "url",
     options: { type: "url", required: true },
-    cols: 6
-  }
+    cols: 5
+  },
+  blankField
 ]
 
 export const footerFormConfig: I18nFormConfig<Footer.InitionalValues> = {
@@ -62,54 +93,9 @@ export const footerFormConfig: I18nFormConfig<Footer.InitionalValues> = {
   type: "page",
   name: { ru: "Подвал", en: "Footer" },
   fields: [
-    {
-      type: "object",
-      label: { ru: "Навигация", en: "Navigation" },
-      field: "nav",
-      fieldsList: [
-        {
-          type: "input",
-          label: { ru: "Заголовок", en: "Title" },
-          placeholder: { ru: "Введите заголовок", en: "Enter title" },
-          field: "title",
-          options: { type: "text" }
-        },
-        {
-          type: "array",
-          label: { ru: "Ссылки", en: "Links" },
-          field: "links",
-          arrayItem: navLinkItem
-        }
-      ]
-    },
-    {
-      type: "object",
-      label: { ru: "Контакты", en: "Contacts" },
-      field: "contacts",
-      fieldsList: [
-        {
-          type: "input",
-          label: { ru: "Заголовок", en: "Title" },
-          placeholder: { ru: "Введите заголовок", en: "Enter title" },
-          field: "title",
-          options: { type: "text" }
-        },
-        {
-          type: "array",
-          label: { ru: "Список контактов", en: "Contact list" },
-          field: "items",
-          arrayItem: [
-            {
-              type: "input",
-              label: { ru: "Контакт (телефон или email)", en: "Contact (phone or email)" },
-              placeholder: { ru: "Введите контакт", en: "Enter contact" },
-              field: "value",
-              options: { type: "text", required: true }
-            }
-          ]
-        }
-      ]
-    },
+    linkColumn("nav", { ru: "Навигация", en: "Navigation" }),
+    linkColumn("festival", { ru: "Фестиваль", en: "Festival" }),
+    linkColumn("info", { ru: "Информация", en: "Information" }),
     {
       type: "array",
       label: { ru: "Социальные сети", en: "Social networks" },

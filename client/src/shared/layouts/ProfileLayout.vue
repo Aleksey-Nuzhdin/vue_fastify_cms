@@ -1,232 +1,173 @@
 <script setup lang="ts">
-import EmptyHeader from '../components/Layout_Items/EmptyHeader.vue';
-import AppFooter from '../components/Layout_Items/AppFooter.vue';
-import { useAuthStore } from '@/modules/auth';
-import { useRoute, useRouter } from 'vue-router';
-import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-
-const { t } = useI18n()
-const route = useRoute()
-const router = useRouter()
-const isReportsActive = computed(() =>
-  route.path.startsWith('/profile/reports')
-)
-const isAdminActive = computed(() => route.path.startsWith('/admin'))
-
-const authStore = useAuthStore()
-
-const logout = async ()=>{
-  router.push({path:'/'})
-  authStore.logout()
-}
+import DefaultLayout from './DefaultLayout.vue'
 
 withDefaults(defineProps<{
-  sizeButton?: 'xl' | 'lg'
-}>(),{
-  sizeButton: 'xl'
+  sizeButton?: 'xl' | 'lg' | 'md'
+  noFooter?: boolean
+  // в навигации только ссылка на профиль (админка)
+  onlyProfileLink?: boolean
+}>(), {
+  sizeButton: 'md',
+  noFooter: false,
+  onlyProfileLink: false
 })
 
 </script>
 <template>
-
-  <div class="profile-layout">
-    <EmptyHeader>
-      <template #middle>
-        <span class="profile-layout__header-title">
-          <slot name="header">
-            {{ t('nav.account') }}
-          </slot>
-        </span>
-      </template>
-      <template #prfoile>
-        <div class="profile-layout__header-controls">
-          <BaseButton color="accent" arrows variant="outline" @click="logout">{{ t('nav.logout') }}</BaseButton>
-        </div>
-        <div class="profile-layout__header-controls_mobile">
-          <button @click="logout">
-            <BaseIcon name="profile" color="accent" />
-          </button>
-        </div>
-      </template>
-    </EmptyHeader>
-    <main class="profile-main">
-      <div class="container profile-main__container">
-        <div class="profile-nav">
-          <RouterLink to="/admin"
-            v-can="'admin:panel'"
-          >
-            <BaseButton
-              color="primary"
-              :variant=" isAdminActive ? 'filled' : 'outline'"
-              :size="sizeButton"
-            >{{ t('nav.admin') }}</BaseButton>
-          </RouterLink>
-          <RouterLink v-slot="{ isExactActive }" to="/profile">
-            <BaseButton
-              color="primary"
-              :size="sizeButton"
-              :variant=" isExactActive ? 'filled' : 'outline'"
-            >{{ t('nav.profile') }}</BaseButton>
-          </RouterLink>
-          <RouterLink to="/profile/reports">
-            <BaseButton
-              color="primary"
-              :size="sizeButton"
-              :variant=" isReportsActive ? 'filled' : 'outline'"
-            >{{ t('nav.reports') }}</BaseButton>
-          </RouterLink>
+  <DefaultLayout :noFooter="noFooter">
+    <div class="container">
+      <h1 class="profile-main__title">{{ $t('nav.account') }}</h1>
+      <div class="profile-main__container">
+        <div class="profile-nav-container">
+          <div class="profile-nav">
+            <RouterLink v-if="!onlyProfileLink" to="/admin" active-class="active"
+              v-slot="{ isActive }"
+              v-can="'admin:panel'"
+            >
+              <BaseButton class="profile-nav__button_tablet" color="primary"
+                :variant="isActive ? 'filled' : 'outline'"
+              >{{ $t('nav.admin') }}</BaseButton>
+              <span class="profile-nav__span">
+                {{ $t('nav.admin') }}
+              </span>
+            </RouterLink>
+            <RouterLink to="/profile" active-class="active"
+               v-slot="{ isExactActive }"
+            >
+              <BaseButton class="profile-nav__button_tablet" color="primary"
+                :variant="isExactActive ? 'filled' : 'outline'"
+              >{{ $t('nav.profile') }}</BaseButton>
+              <span class="profile-nav__span">
+                {{ $t('nav.profile') }}
+              </span>
+            </RouterLink>
+            <RouterLink v-if="!onlyProfileLink" to="/profile/reports" active-class="active"
+               v-slot="{ isActive }"
+            >
+              <BaseButton class="profile-nav__button_tablet" color="primary"
+                :variant="isActive ? 'filled' : 'outline'"
+              >{{ $t('nav.reports') }}</BaseButton>
+              <span class="profile-nav__span">
+                {{ $t('nav.reports') }}
+              </span>
+            </RouterLink>
+          </div>
         </div>
         <slot name="subNav"></slot>
-        <slot>
-          <RouterView />
-        </slot>
+        <div class="profile-layout">
+          <slot>
+            <RouterView />
+          </slot>
+        </div>
       </div>
-    </main>
-    <!-- <AppFooter/> -->
-  </div>
+    </div>
+  </DefaultLayout>
 </template>
 
 <style scoped lang="scss">
-.profile-layout__header-title{
-  -webkit-text-stroke-width: 1px;
-  -webkit-text-stroke-color: $color-primary;
+.profile-main__title{
   font-family: $font-title;
-  font-size: 46px;
-  color: transparent;
-  width: 100%;
-  flex-shrink: 1;
-  padding: 0 $spacing-xl;
-
-  @include mobile-only{
-    display: none;
-  }
+  font-size: 54px;
+  font-weight: 600;
+  line-height: 100%;
+  letter-spacing: 0.04em;
+  margin-bottom: 32px;
+  text-transform: uppercase;
 }
 
-.profile-layout__header-controls{
-  display: flex;
-  gap: $spacing-md;
-  @include mobile{
-    display: none;
-  }
-  width: 203px;
-
-  &>*{
-    flex-grow: 1;
-    flex-shrink: 0;
-  }
-}
-.profile-layout__header-controls_mobile{
-  display: none;
-  @include mobile{
-    display: flex;
-  }
-}
-
-
-.profile-layout{
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-.profile-main{
-  flex-grow: 1;
-  display: flex;
-}
-
-.profile-layout__container{
-  display: flex;
-  gap: $spacing-lg;
-
-  @include desktop{
-    gap: $spacing-md;
-  }
-}
-.profile-layout__logo-container{
-  width: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  @include tablet{
-    width: 40%;
-  }
-  @include mobile{
-    display: none;
-  }
-
-}
-.profile-layout__logo{
-  display: block;
-  width: 714px;
-  height: 714px;
-
-  @include desktop{
-    width: 527px;
-    height: 527px;
-  }
-  @include laptop{
-    width: 377px;
-    height: 377px;
-  }
-  @include tablet{
-    width: 300px;
-    height: 300px;
-  }
-}
-.profile-layout__form{
-  width: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  @include tablet{
-    width: 60%;
-  }
-
-  @include mobile{
-    width: 100%;
-  }
-}
-
+// minmax(0, 1fr), а не 1fr: у 1fr минимум трека — auto, поэтому грид обязан
+// спрашивать у содержимого min-content вклад. Этот замер идёт при ещё
+// неизвестной ширине, и всё, у чего высота выводится из ширины (квадратные
+// плитки галереи в форме заявки), отдаёт наружу нулевую высоту — соседние
+// блоки встают выше и налезают. Chrome кэширует этот замер жёстче Firefox
 .profile-main__container{
-  display: flex;
-  gap: $spacing-lg;
-  padding-top: $spacing-xl;
-  padding-bottom: $spacing-xl;
+  display: grid;
+  gap: 24px;
 
-  @include desktop{
-    gap:$spacing-md;
-  }
+  grid-template-columns: repeat(12, minmax(0, 1fr));
 
   @include laptop{
+    gap: 16px;
+    grid-template-columns: width_cols(3,'lg') 1fr;
+  }
+
+  @include tablet{
+    gap: 24px;
+    display: flex;
     flex-direction: column;
   }
 }
 
+.profile-nav-container{
+  grid-column: span 3;
+  min-width: 0;
+
+  @include laptop{
+    grid-column: span 1;
+
+  }
+}
 .profile-nav{
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
-  width: calc($col-width-xl * 3 + $spacing-lg * 2);
-  flex-shrink: 0;
-  & button{
-    width: 100%;
-  }
-  @include desktop{
-    width: calc($col-width-lg * 3 + $spacing-md * 2);
-    gap: $spacing-md;
-  }
+  gap: 24px;
+  border: 1px solid $color-body-line-gray;
+  padding: 32px;
 
   @include laptop{
-    flex-direction: row;
-    width: 100%;
-    & a {
-      flex: 1 1 0;
-    }
+    gap: 16px;
+    padding: 24px;
   }
-  @include mobile-only{
+  @include tablet{
+    border: none;
+    padding: 0;
+    flex-direction: row;
+    gap: 12px;
+  }
+  @include mobile{
     flex-direction: column;
   }
+
+  &>a{
+    font-family: $font-title;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 100%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    &.active{
+      color: $color-primary;
+    }
+  }
+
+  &>*{
+    flex: 1 1 100%;
+    min-width: 0;
+  }
 }
+
+.profile-nav__button_tablet{
+  display: none;
+  height: 58px;
+  width: 100%;
+  @include tablet{
+    display: block;
+  }
+}
+.profile-nav__span{
+  display: block;
+  @include tablet{
+    display: none;
+  }
+}
+
+.profile-layout{
+  grid-column: 5 / span 8;
+  min-width: 0;
+
+  @include laptop{
+    grid-column: 2/3;
+  }
+}
+
 </style>

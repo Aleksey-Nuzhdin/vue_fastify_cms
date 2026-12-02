@@ -37,6 +37,13 @@ const toggleHeight = () => {
 </div>
 </template>
 <style lang="scss" scoped>
+.ql-editor {
+  font-size: 22px;
+  height: auto;
+  overflow: visible;
+  padding: 0;
+}
+
 .quill__text_clamp {
   @include text-clamp(9)
 }

@@ -1,5 +1,7 @@
 import type { I18nPageData } from '../../seeds.types'
 
+// Контент нейтральный: ссылки ведут на существующие роуты ядра или на якоря
+// демо-страницы; документы-заглушки '#' редактор заменит в админке
 const id = 'footer'
 export const data: I18nPageData = {
   ru: {
@@ -12,22 +14,31 @@ export const data: I18nPageData = {
       nav: {
         title: "Навигация",
         links: [
-          { link: "#home-baner", title: "Банер" },
-          { link: "#home-program", title: "Программа" },
-          { link: "#committee", title: "Комитет" },
+          { url: "/", title: "Главная", blank: false },
+          { url: "#home-program", title: "Программа", blank: false },
+          { url: "#committee", title: "Комитет", blank: false },
         ]
       },
-      contacts: {
-        title: "Контакты",
-        items: [
-          { value: "+7 987 654 32 10" },
-          { value: "info@site_nmae.ru" },
+      festival: {
+        title: "Аккаунт",
+        links: [
+          { url: "/login", title: "Вход", blank: false },
+          { url: "/register", title: "Регистрация", blank: false },
+          { url: "/profile", title: "Личный кабинет", blank: false },
+        ]
+      },
+      info: {
+        title: "Информация",
+        links: [
+          { url: "#", title: "Политика конфиденциальности", blank: true },
+          { url: "#", title: "Пользовательское соглашение", blank: true },
+          { url: "#", title: "Политика cookie", blank: true },
         ]
       },
       social: [
-        { icon: "vk", url: "#" },
-        { icon: "tg", url: "#" },
-        { icon: "didya_maior", url: "#" }
+        { icon: "vk", url: "#", blank: true },
+        { icon: "tg", url: "#", blank: true },
+        { icon: "didya_maior", url: "#", blank: true }
       ]
     }
   },
@@ -41,22 +52,31 @@ export const data: I18nPageData = {
       nav: {
         title: "Navigation",
         links: [
-          { link: "#home-baner", title: "Baner" },
-          { link: "#home-program", title: "Program" },
-           { link: "#committee", title: "Committee" },
+          { url: "/", title: "Home", blank: false },
+          { url: "#home-program", title: "Program", blank: false },
+          { url: "#committee", title: "Committee", blank: false },
         ]
       },
-      contacts: {
-        title: "Contacts",
-        items: [
-          { value: "+7 987 654 32 10" },
-          { value: "info@site_nmae.ru" },
+      festival: {
+        title: "Account",
+        links: [
+          { url: "/login", title: "Log in", blank: false },
+          { url: "/register", title: "Register", blank: false },
+          { url: "/profile", title: "Account", blank: false },
+        ]
+      },
+      info: {
+        title: "Information",
+        links: [
+          { url: "#", title: "Privacy policy", blank: true },
+          { url: "#", title: "Terms of use", blank: true },
+          { url: "#", title: "Cookie policy", blank: true },
         ]
       },
       social: [
-        { icon: "vk", url: "#" },
-        { icon: "tg", url: "#" },
-        { icon: "didya_maior", url: "#" }
+        { icon: "vk", url: "#", blank: true },
+        { icon: "tg", url: "#", blank: true },
+        { icon: "didya_maior", url: "#", blank: true }
       ]
     }
   }

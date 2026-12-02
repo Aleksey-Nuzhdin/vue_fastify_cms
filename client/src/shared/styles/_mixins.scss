@@ -1,25 +1,27 @@
 @use 'variables' as *;
 @use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
 
 // Медиа-запросы
 @mixin mobile-only {
-  @media (max-width: $breakpoint-xs) {
+  @media (max-width: $breakpoint-sm) {
     @content;
   }
 }
 @mixin mobile {
-  @media (max-width: $breakpoint-sm) {
+  @media (max-width: $breakpoint-md) {
     @content;
   }
 }
 
 @mixin tablet {
-  @media (max-width: $breakpoint-md) {
+  @media (max-width: $breakpoint-lg) {
     @content;
   }
 }
 @mixin laptop {
-  @media (max-width: $breakpoint-lg) {
+  @media (max-width: $breakpoint-xl) {
     @content;
   }
 }
@@ -29,6 +31,12 @@
     @content;
   }
 }
+
+// @mixin 2k {
+//   @media (max-width: infinity) {
+//     @content;
+//   }
+// }
 
 // Flexbox
 @mixin flex-center {
@@ -202,4 +210,20 @@ $file-types: (
     pointer-events: none;
     z-index: 1;
   }
+}
+
+$grid-map: (
+  'xl': ($col-width-xl, $spacing-lg),
+  'lg': ($col-width-lg, $spacing-md),
+  'md': ($col-width-md, $spacing-md),
+  'sm': ($col-width-md, $spacing-md),
+  'xs': ($col-width-xs, $spacing-md),
+);
+
+@function width_cols($n, $bp: 'xl') {
+  $cfg: map.get($grid-map, $bp);
+  $w: list.nth($cfg, 1);
+  $s: list.nth($cfg, 2);
+  // @return $w;
+  @return calc( ($w * $n) + ($s * ($n - 1)) );
 }

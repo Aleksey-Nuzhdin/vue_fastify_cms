@@ -1,49 +1,51 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/modules/auth'
-import { useLocale } from '@/shared/composables/useLocale'
-import { useI18n } from 'vue-i18n'
+import LangSwitcher from './components/LangSwitcher.vue'
 const authStore = useAuthStore()
 authStore.init()
-const { lang, setLang } = useLocale()
-const { t } = useI18n()
 
 </script>
 <template>
   <header class="header">
-    <div class="header__container container">
+    <div class="header__container">
       <div>
-        <RouterLink to="/" class="header__logo"  :alt="t('common.logoAlt')"/>
+        <RouterLink to="/" class="header__logo"  :alt="$t('common.logoAlt')"/>
       </div>
       <slot name="middle"/>
       <div class="header_controls">
         <slot name="prfoile">
-          <div class="header-controls__profile">
-            <RouterLink :to="authStore.isAuth ? '/profile' : '/login'" class="header__link">
-              <BaseButton color="accent" arrows>{{ t('nav.account') }}</BaseButton>
-            </RouterLink>
-          </div>
-          <div class="header-controls__profile_mobile">
-            <RouterLink :to="authStore.isAuth ? '/profile' : '/login'" style="display: flex;">
-              <BaseIcon name="profile" color="accent" />
-            </RouterLink>
-          </div>
+          <LangSwitcher class="header__lang-switcher"/>
+          <div class="dot header__dot"/>
+          <template v-if="authStore.isAuth">
+            <div class="header-controls__profile">
+              <RouterLink to="/profile" class="header__link">
+                <BaseButton color="primary" size="md">{{ $t('nav.account') }}</BaseButton>
+              </RouterLink>
+              <BaseButton color="primary" variant="outline" icon="logout" size="md" border-color="transparent" @click="authStore.logout"/>
+            </div>
+            <div class="header-controls__profile_laptop">
+              <RouterLink to="/profile" class="header__link">
+                <BaseButton color="primary" size="md" icon="profile"/>
+              </RouterLink>
+              <BaseButton color="primary" variant="outline" icon="logout" size="md" border-color="transparent" @click="authStore.logout"/>
+            </div>
+          </template>
+          <template v-else>
+            <div class="header-controls__profile">
+              <!-- <RouterLink to="/signup" class="header__link">
+                <BaseButton color="primary" size="md" >{{ $t('nav.signup') }}</BaseButton>
+              </RouterLink> -->
+              <RouterLink to="/login" class="header__link">
+                <BaseButton color="primary" variant="outline" size="md">{{ $t('nav.login') }}</BaseButton>
+              </RouterLink>
+            </div>
+            <div class="header-controls__profile_laptop">
+              <RouterLink to="/login" class="header__link">
+                <BaseButton color="primary" variant="filled" size="md" icon="login"/>
+              </RouterLink>
+            </div>
+          </template>
         </slot>
-        <div class="header__lang-container">
-          <button
-            class="header__lang-btn"
-            :class="{ active: lang === 'ru' }"
-            @click="setLang('ru')"
-          >
-            RU
-          </button>
-          <button
-            class="header__lang-btn"
-            :class="{ active: lang === 'en' }"
-            @click="setLang('en')"
-          >
-            EN
-          </button>
-        </div>
         <slot name="in_after_controls"/>
       </div>
       <slot name="out_after_controls"/>
@@ -53,12 +55,22 @@ const { t } = useI18n()
 
 <style scoped lang="scss">
 .header {
-  background: $color-bg;
-  border-bottom: 1px solid $color-black;
-  padding: $spacing-lg 0;
 
+  background-color: $color-white;
+  box-shadow: 0 4px 4px rgba(24, 39, 75, 0.08), 0 2px 4px rgba(24, 39, 75, 0.12);
+
+
+  padding: $spacing-lg $spacing-xl;
+  border-radius: $radius-xl;
+  height: 112px;
+
+  @include laptop{
+    height: 96px;
+    padding: 24px;
+  }
   @include mobile{
-    padding: $spacing-md 0;
+    height: 80px;
+    padding: 20px;
   }
 }
 
@@ -66,8 +78,7 @@ const { t } = useI18n()
   @include flex-between;
 
   &>*{
-    flex-grow: 1;
-    flex-shrink: 0;
+    flex: 1 1 auto;
   }
 }
 
@@ -76,19 +87,17 @@ const { t } = useI18n()
   mask-image: url('/images/logo_with_text.svg');
   mask-size: contain;
   mask-repeat: no-repeat;
-  background-color: $color-accent;
-  height: 88px;
-  width: 184px;
-  @include desktop{
-    width: 134px;
-    height: 64px;
+  background-color: $color-primary;
+  height: 64px;
+  width: 171px;
+  @include laptop{
+    width: 128px;
+    height: 48px;
   }
 
-  @include tablet{
-    &.header__logo-nav-menu{
-      height: 88px;
-      width: 184px;
-    }
+  @include mobile{
+    width: 108px;
+    height: 40px;
   }
 }
 
@@ -97,11 +106,25 @@ const { t } = useI18n()
   justify-content: flex-end;
   gap: $spacing-xl;
   align-items: center;
+
+  @include laptop{
+    gap: 12px;
+  }
 }
 
 .header-controls__profile{
   display: flex;
   gap: $spacing-md;
+  &>*{
+    flex-shrink: 0;
+  }
+
+  @include laptop{
+    display: none;
+  }
+  @include tablet{
+    display: flex;
+  }
   @include mobile{
     display: none;
   }
@@ -111,27 +134,41 @@ const { t } = useI18n()
   @include mobile{
     display: flex;
   }
-}
-
-.header__lang-container{
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: $spacing-sm;
-
-  @include desktop{
-    gap: $spacing-xs;
-  }
-}
-.header__lang-btn{
-  color: $color-black;
-  font-family: $font-title;
-  font-size: $fz-text-sm;
-  line-height: 1;
-
-  &.active{
-    color: $color-primary;
+  @include tablet{
+    display: none;
   }
 }
 
+.header__lang-switcher{
+  order:5;
+  @include laptop{
+    order:0;
+  }
+  @include tablet{
+    order:2;
+  }
+}
+.header__dot{
+  display: none;
+  @include laptop{
+    display: block;
+  }
+  @include tablet{
+    order:3;
+  }
+
+}
+
+.header-controls__profile_laptop{
+  display: none;
+  @include laptop{
+    display: flex;
+  }
+  @include tablet{
+    display: none;
+  }
+  @include mobile{
+    display: none;
+  }
+}
 </style>

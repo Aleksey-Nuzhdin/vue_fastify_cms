@@ -157,6 +157,6 @@ export const routes: RouteRecordRaw[] = [
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('@/pages/404Page.vue'),
-    meta: { title: 'notFound.title', layout: 'empty' },
+    meta: { title: 'notFound.title', layout: 'blank' },
   },
 ]

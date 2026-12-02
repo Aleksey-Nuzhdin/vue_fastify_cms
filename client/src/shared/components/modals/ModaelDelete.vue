@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { useModal } from '@/shared/components/Modal/composables/useModal';
 import BaseModal from '@/shared/components/Modal/BaseModal.vue';
-import { useI18n } from 'vue-i18n';
-
-const { t } = useI18n()
 
 const props = defineProps<{
   id:string,
@@ -36,8 +33,8 @@ const closeSubmit = ()=>{
     <p class="modal-delete__text"><slot></slot></p>
     <div class="modal-delete__buttons">
       <slot name="buttons">
-        <BaseButton color="primary" @click="deleteSubmit" size="lg">{{ t('common.delete') }}</BaseButton>
-        <BaseButton @click="closeModal" color="accent" variant="outline" size="lg">{{ t('common.cancel') }}</BaseButton>
+        <BaseButton color="primary" @click="deleteSubmit" size="lg">{{ $t('common.delete') }}</BaseButton>
+        <BaseButton @click="closeModal" color="accent" variant="outline" size="lg">{{ $t('common.cancel') }}</BaseButton>
       </slot>
     </div>
   </div>
@@ -48,8 +45,11 @@ const closeSubmit = ()=>{
   display: flex;
   flex-direction: column;
   gap: $spacing-md;
-  width: 350px;
+  width: 450px;
   align-items: center;
+  @include mobile{
+    width: 100%;
+  }
 }
 .modal-delete__text{
   text-align: center;

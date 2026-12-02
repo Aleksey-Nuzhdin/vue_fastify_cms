@@ -108,14 +108,15 @@ const valueCheckbox = computed({
 }
 
 .base-checkbox__box {
-  width: 24px;
-  height: 24px;
-  background: url('/icons/checkbox_empty.svg') center / 120% no-repeat ;
+  width: 22px;
+  height: 22px;
+  background: url('/icons/checkbox_empty.svg') center / 100% no-repeat ;
   border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .base-checkbox__input:checked + .base-checkbox__box {
-  background: url('/icons/checkbox_select.svg') center / 120% no-repeat ;
+  background: url('/icons/checkbox_select.svg') center / 100% no-repeat ;
 }
 
 .base-checkbox__input:focus + .base-checkbox__box {

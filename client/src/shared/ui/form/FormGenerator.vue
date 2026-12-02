@@ -6,6 +6,7 @@ import BaseMultiSelect from '../inputs/BaseMultiSelect.vue'
 import BaseCheckbox from '../inputs/BaseCheckbox.vue'
 import BaseInputFile from '../inputs/BaseInputFile.vue'
 import BaseSelectFile from '../inputs/BaseSelectFile'
+import BaseGallery from '../inputs/BaseGallery.vue'
 
 interface Props {
   // type сюда не входит: он говорит, где конфиг хранится, а не как рисуется форма
@@ -32,6 +33,7 @@ const componentMap: Record<string, any> = {
   checkbox: BaseCheckbox,
   'multi-select': BaseMultiSelect,
   'select-file': BaseSelectFile,
+  gallery: BaseGallery,
 }
 
 const updateField = (name: string, value: any) => {
@@ -105,9 +107,14 @@ const generateId = ()=>{
               {{ field.label }}
             </div>
             <div class="from-generator__array-controll" v-if="!readonly">
-              <BaseLinkArrow class="from-generator__array-add" @click="addArrayItem(field.field)">
+              <BaseButton size="sm" color="primary" icon="plus"
+                @click="addArrayItem(field.field)"
+              >
                 {{ $t('common.add') }}
-              </BaseLinkArrow>
+              </BaseButton>
+              <!-- <BaseLinkArrow class="from-generator__array-add" @click="addArrayItem(field.field)">
+                {{ $t('common.add') }}
+              </BaseLinkArrow> -->
             </div>
           </div>
           <div class="from-generator__array-generator">
@@ -174,10 +181,17 @@ const generateId = ()=>{
 .form-generator {
   display: grid;
   gap: $spacing-md;
-  grid-template-columns: repeat(12, 1fr);
+  // minmax(0, 1fr), а не 1fr: у 1fr минимум трека — auto, и грид обязан
+  // спрашивать у полей min-content вклад. Этот проход идёт при ещё
+  // неопределённой ширине, а там высота, выведенная из ширины (aspect-ratio
+  // у плиток галереи), считается нулём — соседние блоки встают выше и налезают
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items:flex-end;
   &>*{
     grid-column: 1/-1;
+    // Поле не должно диктовать ширину трека своим содержимым
+    min-width: 0;
+    min-height: 0;
   }
 }
 .form-generator__even{

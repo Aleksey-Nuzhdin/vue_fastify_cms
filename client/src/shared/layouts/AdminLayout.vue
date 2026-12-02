@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import ProfileLayout from './ProfileLayout.vue';
-import { ADMIN_SECTIONS } from '@/modules/admin/admin.sections';
-import { useI18n } from 'vue-i18n';
-
-const { t } = useI18n()
+import { ADMIN_SECTIONS } from '@/modules/admin/admin.sections'
 
 </script>
 <template>
-  <ProfileLayout :sizeButton="'lg'">
+  <ProfileLayout class="admin-layout" :sizeButton="'md'" noFooter onlyProfileLink>
     <template #header>
-      {{ t('nav.admin') }}
+      {{ $t('nav.admin') }}
     </template>
     <template #subNav>
       <div class="admin-layout__nav">
@@ -23,32 +20,70 @@ const { t } = useI18n()
           <BaseButton
             color="accent"
             :variant=" isActive ? 'filled' : 'outline'"
-            size="lg"
-          >{{ t(section.titleKey) }}</BaseButton>
+            size="md" radius="none"
+          >{{ $t(section.titleKey) }}</BaseButton>
         </RouterLink>
       </div>
     </template>
     <template #default>
-      <RouterView />
+      <div class="admin-layout__content">
+        <RouterView />
+      </div>
     </template>
   </ProfileLayout>
 </template>
 
 <style scoped lang="scss">
-:deep(.profile-main__container){
-  flex-direction: column;
+// отступ сверху на 32px меньше, чем в DefaultLayout
+.admin-layout>:deep(.default-layout__main)>*:first-child{
+  padding-top: $spacing-xxl * 3 + 16px - 48px;
+
+  @include laptop{
+    padding-top: 168px - 48px;
+  }
+  @include tablet{
+    padding-top: 144px - 48px;
+  }
+  @include mobile{
+    padding-top: 112px - 48px;
+  }
 }
+:deep(.profile-main__title){
+  display: none;
+}
+:deep(.profile-main__container){
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+// :deep(.profile-nav-container){
+//   flex-direction: row;
+//   display: flex;
+//   width: 100%;
+//   // a{
+//   //   flex: 0 0 280px;
+//   // }
+// }
+// :deep(.profile-nav-container){
+//   border: none;
+// }
 :deep(.profile-nav){
+  padding: 8px;
   flex-direction: row;
   display: flex;
   width: 100%;
-  a{
-    flex: 0 0 280px;
-  }
+  border: none;
+
+  // a{
+  //   flex: 0 0 280px;
+  // }
 }
 .admin-layout__nav{
   display: flex;
-  gap: $spacing-md;
+  order: -1;
+  // gap: $spacing-md;
 }
-
+:deep(.profile-layout){
+  flex: 1 0 100%;
+}
 </style>

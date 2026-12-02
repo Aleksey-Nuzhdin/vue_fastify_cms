@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import BaseSelectFileModal from './BaseSelectFileModal.vue'
+import { IMAGE_FILE_EXTENSIONS } from '@shared/constants'
 import type { FileBase } from '@/modules/admin/files/admin.files.type'
 
 interface Props {
@@ -29,8 +30,6 @@ const previewUrl = ref<string | null>(null)
 
 const hasValue = computed(() => !!props.modelValue)
 
-const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'svg', 'webp']
-
 const imageCache = new Set<string>()
 let skipNextWatch = false
 
@@ -52,7 +51,7 @@ function tryLoadImage(url: string) {
 function onFileSelected(file: FileBase) {
   skipNextWatch = true
   emit('update:modelValue', file.fullPath)
-  if (IMAGE_EXTENSIONS.includes(file.extension)) {
+  if (IMAGE_FILE_EXTENSIONS.includes(file.extension.toLowerCase())) {
     imageCache.add(file.fullPath)
     previewUrl.value = file.fullPath
   } else {

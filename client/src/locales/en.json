@@ -109,14 +109,33 @@
     "select": "Select",
     "add": "Add",
     "emptyList": "List is empty",
-    "loadError": "Loading error"
+    "loadError": "Loading error",
+    "sectionTitle": "Title",
+    "goToSite": "Go to website",
+    "expand": "Expand",
+    "share": {
+      "title": "Share",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "copyError": "Failed to copy the link"
+    }
   },
   "quill": {
     "collapse": "Collapse",
     "expand": "Expand",
     "clear": "Clear",
+    "stripStyles": "Remove styles",
     "placeholder": "Enter text",
     "openInNewTab": "Open in a new tab"
+  },
+  "gallery": {
+    "add": "Add image",
+    "remove": "Remove image",
+    "download": "Download original",
+    "limitReached": "Maximum reached — {max} images",
+    "max": "Maximum",
+    "moveBack": "Move back",
+    "moveForward": "Move forward"
   },
   "reports": {
     "view": {
@@ -308,7 +327,13 @@
     "admin": "Admin",
     "pagesData": "Pages data",
     "files": "Files",
-    "users": "Users"
+    "users": "Users",
+    "login": "Log in",
+    "signup": "Sign up"
+  },
+  "footer": {
+    "developedBy": "Design and development",
+    "org": "VFC"
   },
   "layout": {
     "authTitle": "authorization"

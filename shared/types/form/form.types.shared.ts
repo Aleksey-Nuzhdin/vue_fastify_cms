@@ -23,8 +23,9 @@ export type ContentType = 'page' | 'content' | 'form'
 
 // ===== Form Configs (конфигурации форм для админки) =====
 
-export type FormFieldType = 
+export type FormFieldType =
   'input' | 'select' | 'multi-select' | 'quill' | 'array' | 'object' | 'checkbox' | 'file' | 'select-file'
+  | 'gallery'
 export type InputType = 'text' | 'email' | 'password' | 'textarea' | 'number' | 'tel' | 'url'
 
 export interface SelectOption {
@@ -80,6 +81,28 @@ export interface SelectFileFormField extends BaseFormField {
 }
 
 
+// Сетка картинок с превью и плиткой «+»: выбранное видно сразу, лишнее
+// снимается крестиком. В отличие от select-file файлы здесь не берутся из
+// CMS-хранилища, а загружаются на месте.
+//
+// Поле остаётся «тупым»: сеть — не его забота. modelValue — массив
+// GalleryItem, где image это либо путь /upload/... (уже сохранено), либо
+// blob:-ссылка на ещё не отправленный file. Загрузкой занимается страница,
+// когда пользователь нажал «Сохранить»
+export interface GalleryItem {
+  image: string
+  file?: File
+}
+
+interface GalleryOptions extends BaseOptions {
+  max?: number  // сколько картинок влезает; больше — плитка «+» гаснет
+}
+export interface GalleryFormField extends BaseFormField {
+  type: 'gallery'
+  options?: GalleryOptions
+}
+
+
 interface SelectOptions extends BaseOptions {
   options: SelectOption[]
 }
@@ -125,6 +148,7 @@ export type FormField =
     InputFormField
   | FileFormField
   | SelectFileFormField
+  | GalleryFormField
   | SelectFormField
   | MultiSelectFormField
   | QuillFormField

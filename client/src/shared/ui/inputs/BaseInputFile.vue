@@ -1,7 +1,6 @@
 <script setup lang="ts">
 
 import { computed, ref } from 'vue'
-import type { st } from 'vue-router/dist/router-CWoNjPRp.mjs'
 
 type TypeModelValue = File | string | null
 interface Props {
@@ -80,7 +79,6 @@ const handleWrapperClick = (event: MouseEvent) => {
 <template>
   <div class="base-input-file" :class="{ 'base-input-file--error': errorText }">
     <label v-if="label" class="base-input-file__label" :for="'input_file' + field"
-
     >
       {{ label }}
       <span v-if="required" class="base-input-file__required">*</span>

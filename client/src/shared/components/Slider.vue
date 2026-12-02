@@ -6,7 +6,9 @@ type Props = {
   noButtons?: boolean
   noDots?: boolean
 }
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  noDots: true,
+})
 
 const track = ref<null | HTMLDivElement>(null)
 const sliders = ref<null | HTMLDivElement[]>(null)
@@ -89,7 +91,7 @@ onBeforeUnmount(() => observer?.disconnect())
 const goNext = () => {go(currentPosition.value + 1)}
 const goPrev = () => {go(currentPosition.value - 1)
 }
-defineExpose({ goNext, goPrev, count })
+defineExpose({ goNext, goPrev, count, currentPosition })
 
 </script>
 <template>
@@ -113,9 +115,15 @@ defineExpose({ goNext, goPrev, count })
       @click="go(i-1)"
     />
   </div>
-  <div class="slider__control-buttons" v-if="!noButtons">
-    <BaseButton icon="arrow-left"  @click.capture.stop="goPrev" :disabled="currentPosition === 0"         bgHover=""        />
-    <BaseButton icon="arrow-right" @click.capture.stop="goNext" :disabled="currentPosition === count - 1" bgHover="#3B82F6" />
+  <div class="slider__control-buttons" v-if="!noButtons && count > 1">
+    <BaseButton icon="arrow-left"  color="primary" size="md"
+      borderColor="transparent" variant="outline"
+      @click.capture.stop="goPrev" :disabled="currentPosition === 0"
+    />
+    <BaseButton icon="arrow-right" color="primary" size="md"
+      borderColor="transparent" variant="outline"
+      @click.capture.stop="goNext" :disabled="currentPosition === count - 1"
+    />
   </div>
 </div>
 </template>
@@ -132,6 +140,7 @@ defineExpose({ goNext, goPrev, count })
 .slider__track{
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
@@ -163,9 +172,16 @@ defineExpose({ goNext, goPrev, count })
   }
 }
 .slider__control-buttons{
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
   gap: $spacing-md;
+  padding: 0 24px;
+
 }
 
 </style>

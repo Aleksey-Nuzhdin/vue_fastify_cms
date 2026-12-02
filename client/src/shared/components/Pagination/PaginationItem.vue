@@ -40,35 +40,35 @@ const buttonsData = computed<pageItem[]>(() => {
 <template>
 <div class="pagination">
   <div class="pagination-control" v-if="maxPage > 1">
-    <BaseButton icon="arrow-left" color="accent" variant="outline" @click="prevPage"/>
+    <BaseButton size="md" icon="arrow-left" color="accent" variant="outline" @click="prevPage"/>
     <template v-for="buttonData in buttonsData">
       <template v-if="buttonData === false">
-        <span>...</span>
+        <span  class="pagination__dots">...</span>
       </template>
-      <BaseButton v-else
+      <BaseButton size="md" v-else
         color="accent"
         @click="goToPage(buttonData)"
         :variant="buttonData === currentPage ? 'filled' : 'outline'"
       >{{ buttonData }}</BaseButton>
     </template>
-    <BaseButton icon="arrow-right" color="accent"  variant="outline" @click="nextPage"/>
+    <BaseButton size="md" icon="arrow-right" color="accent"  variant="outline" @click="nextPage"/>
   </div>
   <div class="pagination-content">
     <slot/>
   </div>
   <div class="pagination-control" v-if="maxPage > 1">
-    <BaseButton icon="arrow-left" color="accent" variant="outline" @click="prevPage"/>
+    <BaseButton size="md" icon="arrow-left" color="accent" variant="outline" @click="prevPage"/>
     <template v-for="buttonData in buttonsData">
       <template v-if="buttonData === false">
-        <span>...</span>
+        <span class="pagination__dots">...</span>
       </template>
-      <BaseButton v-else
+      <BaseButton size="md" v-else
         color="accent"
         @click="goToPage(buttonData)"
         :variant="buttonData === currentPage ? 'filled' : 'outline'"
       >{{ buttonData }}</BaseButton>
     </template>
-    <BaseButton icon="arrow-right" color="accent"  variant="outline" @click="nextPage"/>
+    <BaseButton size="md" icon="arrow-right" color="accent"  variant="outline" @click="nextPage"/>
   </div>
 </div>
 </template>
@@ -84,6 +84,10 @@ const buttonsData = computed<pageItem[]>(() => {
 .pagination-control{
   display: flex;
   gap: $spacing-md;
+}
+
+.pagination__dots{
+  font-size: 26px;
 }
 
 </style>

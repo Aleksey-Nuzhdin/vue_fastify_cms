@@ -10,15 +10,14 @@
 
 <style scoped lang="scss">
 .form-wrapper {
-  padding: $spacing-xl;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   background-color: $color-white;
-  border-radius: $radius-md;
 
-  @include desktop {
-    padding: $spacing-lg;
+  @include mobile{
+    padding: 16px;
   }
 }
 

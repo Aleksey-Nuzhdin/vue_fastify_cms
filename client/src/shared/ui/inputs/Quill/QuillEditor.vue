@@ -35,6 +35,9 @@
             </button>
             <div class="dot"/>
           </template>
+          <button class="ql__btn__show_hide text-gray-50 rounded-lg" @click="stripStyles">
+            {{ $t('quill.stripStyles') }}
+          </button>
           <button class="ql__btn__show_hide text-gray-50 rounded-lg" @click="clearValue">
             {{ $t('quill.clear') }}
           </button>
@@ -108,7 +111,23 @@ export default {
   methods:{
     showHide(){ this.$emit('toggleHeight') },
     clearValue(){ this.$emit('clearValue') },
+    // Remove every inline and block format (size, bold, blockquote, ...) from the whole text,
+    // keeping only links — so the output is bare <p> with text
+    stripStyles() {
+      const quill = this.quill
+      if (!quill) return
+      const Delta = Quill.import('delta')
+      const delta = new Delta()
+      quill.getContents().ops.forEach(op => {
+        const length = typeof op.insert === 'string' ? op.insert.length : 1
+        const formats = Object.keys(op.attributes || {}).filter(name => name !== 'link')
+        if (!formats.length) delta.retain(length)
+        else delta.retain(length, Object.fromEntries(formats.map(name => [name, null])))
+      })
+      quill.updateContents(delta, 'user')
+    },
     onEditorReady(quill) {
+      this.quill = quill
       const tooltip = quill.theme.tooltip
       const tooltipRoot = tooltip.root
 

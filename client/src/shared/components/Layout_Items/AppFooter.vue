@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import { usePageData } from '@/shared/composables/content/usePageData'
 import type { Footer } from '@shared/types/form/pages'
-import { useI18n } from 'vue-i18n'
+import { computed } from 'vue'
 
-const { t } = useI18n()
 const { pageData } = usePageData<Footer.PageData>('footer')
 
+// Три колонки ссылок рисуются одинаково — в шаблоне один цикл вместо трёх копий.
+// filter(Boolean): в базе может лежать документ старой формы (nav+contacts) —
+// до перессева рисуем только то, что есть, а не падаем на undefined
+const columns = computed<Footer.FooterLinkColumn[]>(() => {
+  const data = pageData.value?.data
+  return data ? [data.nav, data.festival, data.info].filter(Boolean) : []
+})
+
+// Якорь скроллит по странице, остальное — обычная навигация роутером;
+// с галочкой «в новой вкладке» ссылка в любом случае уходит в <a target="_blank">
+const isAnchor = (url: string) => url.startsWith('#')
 
 function scrollToSection(event: Event) {
   event.preventDefault()
@@ -27,69 +37,92 @@ function scrollToSection(event: Event) {
     <div class="footer__container container">
       <div class="footer__content">
         <div class="footer__logo-wrapper">
-          <RouterLink to="/" class="footer__logo"  :alt="t('common.logoAlt')"/>
+          <RouterLink to="/" class="footer__logo"  :alt="$t('common.logoAlt')"/>
         </div>
-        <div class="footer__nav">
-          <div class="footer__block-title">{{ pageData?.data.nav.title }}</div>
-          <div v-for="link in pageData?.data.nav.links" :key="link.url">
-            <a  class="footer__nav-link"
-              @click="scrollToSection"
-              :href="link.url"
-            >{{ link.title }}</a>
+        <div class="footer__nav-container">
+          <div class="footer__nav" v-for="(column, i) in columns" :key="i">
+            <div class="footer__block-title">{{ column.title }}</div>
+            <div v-for="link in column.links" :key="link.url">
+              <a v-if="link.blank" class="footer__nav-link"
+                :href="link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+              >{{ link.title }}</a>
+              <a v-else-if="isAnchor(link.url)" class="footer__nav-link"
+                :href="link.url"
+                @click="scrollToSection"
+              >{{ link.title }}</a>
+              <RouterLink v-else class="footer__nav-link" :to="link.url">{{ link.title }}</RouterLink>
+            </div>
           </div>
-        </div>
-        <div class="footer__contacts">
-          <div class="footer__block-title">{{ pageData?.data.contacts.title}}</div>
-          <span
-            v-for="(item, i) in pageData?.data.contacts.items"
-            :key="i"
-            class="footer__contact-item"
-          >{{ item.value }}</span>
         </div>
         <div class="footer__social">
           <a class="footer__social-link" v-for="s in pageData?.data.social"
             :key="s.icon"
             :href="s.url"
+            :target="s.blank ? '_blank' : undefined"
+            :rel="s.blank ? 'noopener noreferrer' : undefined"
           >
-            <BaseIcon :name="s.icon" color="white"/>
+            <BaseButton color="primary" :icon="s.icon" icon-size="24" variant="filled" size="md"
+              class="footer__social-icon-btn"
+            />
           </a>
         </div>
+      </div>
+      <div class="hr"/>
+      <div class="footer_bottom">
+        <div class="footer-bottom__dev">
+          <span>{{ $t('footer.developedBy') }}</span>
+          <div class="dot"/>
+          <span>{{ $t('footer.org') }}</span>
+        </div>
+        <div class="footer-bottom__year">{{ new Date().getFullYear() }}</div>
       </div>
     </div>
   </footer>
 </template>
+<!-- <BaseButton color="primary" :icon="link.icon" icon-size="24" variant="outline" size="md"/> -->
 
 <style scoped lang="scss">
 .footer {
   border-top: 1px solid $color-border;
   padding: $spacing-xxl 0;
-  background-color: $color-white;
+  background-color: $color-black;
+  color:$color-white;
 }
 .footer__container {
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 48px;
   font-size: 16px;
+
+  @include laptop{
+    gap: 32px;
+  }
+
+  @include tablet{
+    gap: 24px;
+  }
+
 }
 .footer__content{
   display: flex;
   justify-content: space-between;
+  gap: 24px;
+
   @include tablet{
+    width: 100%;
+    flex-direction: row;
     flex-wrap: wrap;
-    gap: $spacing-lg;
-    &>*{
-      flex-basis: 35%;
-    }
-  }
-  @include mobile-only{
-    flex-direction: column;
-    align-items: center;
   }
 }
 .footer__logo-wrapper{
   @include tablet{
     order:-2;
-    min-width: 35%;
+    max-width: calc(50% - 24px);
+  }
+  @include mobile{
+    max-width: calc(50% - 6px);
   }
 }
 .footer__logo {
@@ -97,61 +130,106 @@ function scrollToSection(event: Event) {
   mask-image: url('/images/logo_with_text.svg');
   mask-size: contain;
   mask-repeat: no-repeat;
-  background-color: $color-accent;
+  background-color: $color-white;
   height: 88px;
   width: 184px;
   @include desktop{
-    width: 134px;
-    height: 64px;
+    width: 128px;
+    height: 48px;
+  }
+}
+.footer__nav-container{
+  display: flex;
+  gap: 24px;
+  justify-content: space-around;
+  flex-grow: 1;
+  @include tablet{
+    padding-top: 24px;
+    border-top: 1px solid $color-white;
+    flex:1 0 100%;
+    justify-content: space-between;
+  }
+  @include mobile{
+    flex-wrap: wrap;
   }
 }
 
-.footer__copy{
+.footer__nav{
   display: flex;
-  justify-content: center;
-  color:$color-text-secondary;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .footer__block-title{
+  color: $color-text-gray;
   font-size: 18px;
-  font-family: $font-title;
+  font-weight: 500;
+  line-height: 110%;
   text-transform: uppercase;
-}
 
-.footer__nav, .footer__contacts{
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-sm;
-
-  @include mobile-only{
-    align-items: center;
+  @include laptop{
+    font-size: 14px;
   }
 }
+
 .footer__nav-link{
   font-size: 16px;
   padding-bottom: 4px;
   transition: color $transition-fast;
 
   &:hover{
-    color: $color-primary;
+    color: $color-accent;
   }
-  @include underline-hover
+  @include laptop{
+    font-size: 12px;
+  }
 }
 
 .footer__social{
   display: flex;
-  gap: 20px;
+  gap: 16px;
+
   @include tablet{
-    order: -1;
+    order:-1;
+    max-width: calc(50% - 24px);
+  }
+  @include mobile{
+    max-width: calc(50% - 6px);
   }
 }
 .footer__social-link{
-  height: 40px;
-  width: 40px;
-  border-radius: 50%;
-  background-color: $color-accent;
+  flex-shrink: 0;
+}
+.footer__social-icon-btn, .footer__social-link{
+  height: 48px;
+  width: 48px;
+  @include laptop{
+    height: 40px;
+    width: 40px;
+  }
+
+}
+
+.footer_bottom{
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
+}
+.footer-bottom__dev{
+  display: flex;
+  gap: 8px;
   align-items: center;
+  &>.dot{
+    margin-top: 3px;
+    background-color: $color-primary;
+  }
+
+  @include laptop{
+    font-size: 12px;
+  }
+}
+.footer-bottom__year{
+  @include laptop{
+    font-size: 12px;
+  }
 }
 </style>

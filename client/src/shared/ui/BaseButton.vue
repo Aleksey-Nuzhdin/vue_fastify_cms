@@ -7,7 +7,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean,
   readonly?: boolean,
   variant?: 'filled' | 'outline',
-  color?: 'primary' | 'accent' | 'secondary'| 'success' | 'warning' | 'error' | 'light-gray',
+  color?: 'primary' | 'accent' | 'secondary'| 'success' | 'warning' | 'error' | 'light-gray' | 'white',
   bg?: string,
   bgHover?: string,
   textColor?: string,
@@ -23,8 +23,8 @@ const props = withDefaults(defineProps<{
   iconRight?: boolean,
   arrows?: boolean
 }>(), {
-  size: 'md',
-  radius: 'none',
+  size: 'lg',
+  radius: 'full',
 })
 
 const toCss = (v: number | string | undefined) => {
@@ -53,6 +53,7 @@ const buttonStyle = computed(() => ({
       arrows && 'base_button--arrows',
       color && `base_button--color-${color}`,
       variant === 'outline' && 'base_button--outline',
+      variant === 'filled' && 'base_button--filled',
       size && `base_button--size-${size}`,
       radius && `base_button--radius-${radius}`,
       { 'base_button--icon-only': icon && !$slots.default }
@@ -77,12 +78,12 @@ const buttonStyle = computed(() => ({
   padding: $spacing-sm $spacing-lg;
   transition: all $transition-normal;
   line-height: var(--_icon-size);
-  background: var(--_bg, transparent);
+  background: var(--_bg,  var(--color-white));
   color: var(--_text, inherit);
   border: 1px solid var(--_border, black);
   align-self: center;
   justify-content: center;
-  text-transform: uppercase;
+  // text-transform: uppercase;
   font-weight: 500;
   font-family: $font-title;
 
@@ -100,7 +101,7 @@ const buttonStyle = computed(() => ({
     opacity: 1;
     cursor: default;
     &:hover{
-      background: var(--_bg, transparent);
+      background: var(--_bg,  var(--color-white));
       color: var(--_text, inherit);
     }
   }
@@ -118,34 +119,41 @@ const buttonStyle = computed(() => ({
     @include desktop{--_button-height: 30px;  }
   }
   &--size-md {
-    --_icon-size: 20px;
-    padding: $spacing-md $spacing-lg;
-    font-size: 18px;
-    --_button-height: 48px;
-    @include desktop{
-      --_icon-size: 18px;
+    --_icon-size: 24px;
+    padding: 16px 24px;
+    font-size: 16px;
+    --_button-height: 50px;
+    // @include desktop{
+    //   --_icon-size: 16px;
+    //   --_button-height: 40px;
+    //   padding: $spacing-sm $spacing-md;
+    //   font-size: 16px;
+    // }
+    @include laptop{
+      --_icon-size: 20px;
       --_button-height: 40px;
-      // padding: $spacing-sm $spacing-md;
       padding: $spacing-sm $spacing-md;
       font-size: 16px;
-      // letter-spacing: 0.28px;
     }
   }
   &--size-lg {
-    --_button-height: 54px;
-    --_icon-size: 24px;
-    padding: $spacing-sm $spacing-md;
+    --_button-height: 68px;
+    --_icon-size: 18px;
+    padding: $spacing-sm $spacing-xxl;
     font-size: 18px;
-    // letter-spacing: 0.32px;
-    @include desktop{
-      --_button-height: 46px;
-      --_icon-size: 22px;
-      padding: $spacing-sm $spacing-md;
+    @include laptop{
+      --_button-height: 58px;
+      --_icon-size: 18px;
+      padding: $spacing-sm $spacing-xxl;
       font-size: 16px;
-      // letter-spacing: 0.28px;
       // height: 46px;
     }
-
+    @include mobile{
+      --_button-height: 50px;
+      --_icon-size: 16px;
+      padding: 10px 64px;
+      font-size: 14px;
+    }
 
   }
   &--size-xl {
@@ -159,7 +167,7 @@ const buttonStyle = computed(() => ({
   &--icon-only {
     padding: $spacing-sm;
     &.base_button--size-sm { padding: calc( ((var(--_button-height) - var(--_icon-size))/2) - 2px); }
-    &.base_button--size-md { padding: calc( ((var(--_button-height) - var(--_icon-size))/2) - 2px); }
+    &.base_button--size-md { padding: calc( ((var(--_button-height) - var(--_icon-size))/2) - 1px); }
     &.base_button--size-lg { padding: calc( ((var(--_button-height) - var(--_icon-size))/2) - 2px); }
     &.base_button--size-xl { padding: calc( ((var(--_button-height) - var(--_icon-size))/2) - 2px); }
   }
@@ -167,58 +175,65 @@ const buttonStyle = computed(() => ({
   // colors
   &--color-primary {
     --_bg: var(--color-primary);
-    --_bg-hover: transparent;
+    --_bg-hover:  var(--color-white);
     --_text: var(--color-white);
     --_text-hover: var(--color-primary);
     --_border: var(--color-primary);
   }
   &--color-accent {
     --_bg: var(--color-accent);
-    --_bg-hover: transparent;
+    --_bg-hover:  var(--color-white);
     --_text: var(--color-white);
     --_text-hover: var(--color-accent);
     --_border: var(--color-accent);
   }
   &--color-secondary {
     --_bg: var(--color-secondary);
-    --_bg-hover: transparent;
+    --_bg-hover:  var(--color-white);
     --_text: var(--color-white);
     --_text-hover: var(--color-secondary);
     --_border: var(--color-secondary);
   }
   &--color-success {
     --_bg: var(--color-success);
-    --_bg-hover: transparent;
+    --_bg-hover:  var(--color-white);
     --_text: var(--color-white);
     --_text-hover: var(--color-success);
     --_border: var(--color-success);
   }
   &--color-warning {
     --_bg: var(--color-warning);
-    --_bg-hover: transparent;
+    --_bg-hover:  var(--color-white);
     --_text: var(--color-white);
     --_text-hover: var(--color-warning);
     --_border: var(--color-warning);
   }
   &--color-error {
     --_bg: var(--color-error);
-    --_bg-hover: transparent;
+    --_bg-hover: var(--color-white);
     --_text: var(--color-white);
     --_text-hover: var(--color-error);
     --_border: var(--color-error);
   }
   &--color-light-gray {
     --_bg: var(--color-gray);
-    --_bg-hover: transparent;
+    --_bg-hover:  var(--color-white);
     --_text: var(--color-black);
     --_text-hover: var(--color-black);
     --_border: var(--color-gray);
   }
+  &--color-white {
+    --_bg: var(--color-white);
+    --_bg-hover: var(--color-primary);
+    --_text: var(--color-primary);
+    --_text-hover: var(--color-white);
+    --_border: var(--color-primary);
+  }
 
   // outline variant
   &--outline {
-    --_bg: transparent;
-    --_bg-hover: transparent;
+    --_bg: white;
+    --_bg-hover: white;
 
     &.base_button--color-primary {
       --_text: var(--color-primary);
@@ -255,6 +270,27 @@ const buttonStyle = computed(() => ({
       --_border: var(--color-error);
       --_bg-hover: var(--color-error);
       --_text-hover: var(--color-white);
+    }
+    &.base_button--color-white {
+      --_text: var(--color-primary);
+      --_border: var(--color-primary);
+      --_bg-hover: var(--color-primary);
+      --_text-hover: var(--color-white);
+    }
+  }
+
+  // filled variant — без рамки
+  &--filled {
+    &,
+    &.base_button--color-primary,
+    &.base_button--color-accent,
+    &.base_button--color-secondary,
+    &.base_button--color-success,
+    &.base_button--color-warning,
+    &.base_button--color-error,
+    &.base_button--color-light-gray,
+    &.base_button--color-white {
+      --_border: transparent;
     }
   }
 

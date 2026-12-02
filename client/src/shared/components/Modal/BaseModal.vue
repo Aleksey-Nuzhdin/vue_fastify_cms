@@ -90,6 +90,14 @@ const isActive = computed(() => classesFade.value !== '')
   display: flex;
   flex-direction: column;
 
+  @include tablet {
+    padding: 16px;
+  }
+
+  @include mobile {
+    padding: 12px;
+  }
+
   transition:
     opacity 0.3s ease,
     transform 0.3s ease,
