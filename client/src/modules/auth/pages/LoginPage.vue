@@ -5,7 +5,7 @@ import { usePageBandle } from '@/shared/composables/content/usePageBundle'
 import { useAuthStore } from '../auth.store'
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup'
 import { useErrorMessage } from '@/shared/composables/useErrorMessage'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -30,11 +30,24 @@ const isLoading = computed(() => !(
 ))
 
 const router = useRouter()
+const route = useRoute()
+
+// Куда вернуть после входа: ?redirect ставит гард роутера, разворачивая
+// неавторизованного на /login с возвратом к закрытой странице.
+// Только внутренний путь — '//evil.com' тоже начинается со слеша,
+// но уводит на чужой сайт
+const redirectPath = computed(() => {
+  const redirect = route.query.redirect
+  return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+    ? redirect
+    : null
+})
+
 const handleLogin = async () => {
   if (formValue.value === null) return
   loginError.value = null
   try {
-    if (await authStore.login(formValue.value)) router.push('profile')
+    if (await authStore.login(formValue.value)) router.push(redirectPath.value ?? 'profile')
   } catch (error) {
     loginError.value = errorMessage(error, 'login')
     addErrorPopup(t('auth.login.popupError'))
@@ -43,58 +56,87 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <FormWrapper v-if="!isLoading"
-    class="login-page__form"
-  >
-    <h2 class="login-page__form-title">{{ t('auth.login.title') }}</h2>
-    <FormGenerator class="login-page__form-generator"
-      v-model="formValue!"
-      :formConfig="config.configData.value"
-    />
-    <div class="login-page__forgot-password">
-      <RouterLink to="/forgot-password" class="login-page__forgot-link">{{ t('auth.login.forgotPassword') }}</RouterLink>
-    </div>
-    <div v-if="loginError" class="login-page__error">{{ loginError }}</div>
-    <BaseButton arrows size="lg" color="accent"
-      class="login-page__enter-button"
-      @click="handleLogin"
-    >{{ t('auth.login.submit') }}</BaseButton>
-    <div class="login-page__register-block">
-      <div class="login-page__register-dots">
-        <div class="login-page__register-dot"></div>
-        <div class="login-page__register-dot"></div>
-        <div class="login-page__register-dot"></div>
+  <div class="container login-page__form-container">
+    <FormWrapper v-if="!isLoading"
+      class="login-page__form"
+    >
+      <div class="login-page__content">
+        <h2 class="login-page__form-title">{{ $t('auth.login.title') }}</h2>
+        <div class="login-page__form-block">
+          <FormGenerator class="login-page__form-generator"
+            v-model="formValue!"
+            :formConfig="config.configData.value"
+          />
+          <div class="login-page__forgot-password">
+            <RouterLink to="/forgot-password" class="login-page__forgot-link">{{ $t('auth.login.forgotPassword') }}</RouterLink>
+          </div>
+          <div v-if="loginError" class="login-page__error">{{ loginError }}</div>
+        </div>
+        <div class="login-page__enter-block">
+          <BaseButton size="lg" color="primary"
+            class="login-page__enter-button"
+            @click="handleLogin"
+          >{{ $t('auth.login.submit') }}</BaseButton>
+          <div class="login-page__register-block">
+            <div class="login-page__register-text">{{ $t('auth.login.noAccount') }}</div>
+            <BaseLinkArrow routerLink to="/register">
+              {{ $t('auth.login.register') }}
+            </BaseLinkArrow>
+          </div>
+        </div>
       </div>
-      <div class="login-page__register-text">{{ t('auth.login.noAccount') }}</div>
-      <BaseLinkArrow routerLink to="/register">
-        {{ t('auth.login.register') }}
-      </BaseLinkArrow>
-    </div>
-  </FormWrapper>
-  <BaseLoader color="accent" v-else size="lg"/>
+      <!-- Обложка карточки: структура по макету book_sib; брендированная
+           картинка КС не переносится (ревью Q3) — место остаётся под
+           нейтральную обложку ядра -->
+      <div class="login-page__img-container">
+      </div>
+    </FormWrapper>
+    <BaseLoader color="accent" v-else size="lg"/>
+  </div>
 </template>
 <style lang="scss" scoped>
+.login-page__form-container{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
 
 .login-page__form{
-  width: calc($col-width-xl * 4 + $spacing-lg * 3);
-  &>*{ width: 100%; }
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 32px;
+  width: width_cols(8);
+  align-items: stretch !important;
 
-  @include desktop{
-    width: calc($col-width-lg * 4 + $spacing-md * 3);
+  height: var(--auth-content-height);
+  min-height: 530px;
+  max-height: 698px;
+
+  &>*{ flex: 1 1 0; min-width: 0; }
+
+  @include laptop{
+    width: 100%;
   }
 
   @include mobile{
-    width: 100%;
-    max-width: calc($col-width-lg * 4 + $spacing-md * 3);
+    min-height: 515px;
   }
 }
+
+.login-page__content{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
 .login-page__form-title{
-  color: $color-accent;
-  text-align: center;
   font-family: $font-title;
-  font-size: 30px;
-  font-weight: 500;
-  margin-bottom: $spacing-xl;
+  font-size: 32px;
+  font-weight: 600;
+  margin-bottom: 32px;
+  text-transform: uppercase;
 }
 .login-page__forgot-password{
   margin-bottom: $spacing-xl;
@@ -121,45 +163,42 @@ const handleLogin = async () => {
   text-align: center;
   margin-bottom: $spacing-sm;
 }
-.login-page__enter-button{
-  margin-bottom: $spacing-lg;
 
-  @include desktop{
-    margin-bottom: $spacing-md;
-  }
+.login-page__enter-block{
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .login-page__register-block{
   display: flex;
   flex-direction: column;
-  gap: $spacing-lg;
+  gap: 14px;
   align-items: center;
-  @include desktop{
-    gap: $spacing-md;
-  }
+}
 
-  @include laptop{
-    gap: $spacing-sm;
-  }
-}
-.login-page__register-dots{
-  display: flex;
-  gap: 8px;
-}
-.login-page__register-dot{
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: $color-accent;
-}
 .login-page__register-text{
-  font-size: 18px;
-  font-weight: 350;
 
+  font-family: $font-title;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 130%;
+}
 
-  @include desktop{
-    font-size: 16px;
+// Обложка: picture вынесен из потока — иначе intrinsic-высота картинки
+// участвует в расчёте высоты флекс-строки и растягивает всю карточку
+.login-page__img-container{
+  position: relative;
+  overflow: hidden;
+  min-height: 0;
+  @include tablet{
+    display: none;
   }
+}
+.login-page__img{
+  position: absolute;
+  inset: 0;
 }
 </style>
 

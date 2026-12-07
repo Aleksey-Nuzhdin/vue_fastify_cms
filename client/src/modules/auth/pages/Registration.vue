@@ -202,16 +202,19 @@ const pageData = computed(() => page.pageData.value?.data || null)
         </div>
       </div>
     </div>
-    <!-- Обложка страницы регистрации (BaseImg) — зона C-11 «Страницы авторизации»:
-         картинки авторизации из book_sib не переносятся (брендинг), место пустое -->
+    <!-- Обложка карточки: структура по макету book_sib; брендированная
+         картинка КС не переносится (ревью Q3) — место остаётся под
+         нейтральную обложку ядра -->
+    <div class="register-page__img"></div>
   </FormWrapper>
-  <!-- Заглушка «Регистрация закрыта»: семантика прежней версии VFC (без новых
-       ключей локали); финальный вид по макету book_sib — C-11 -->
   <FormWrapper v-else-if="!isLoading && !pageData?.isShow"
     class="register-page__form"
   >
     <div class="register-page__content register-page__content--closed">
       <h2 class="register-page__form-title">{{ $t('auth.register.closed') }}</h2>
+      <p class="register-page__form-description__closed">
+        {{ $t('auth.register.closedDescription') }}
+      </p>
       <div class="register-page__login-block">
         <div class="register-page__login-text">{{ $t('auth.register.hasAccount') }}</div>
         <BaseLinkArrow routerLink to="/login">
@@ -219,6 +222,7 @@ const pageData = computed(() => page.pageData.value?.data || null)
         </BaseLinkArrow>
       </div>
     </div>
+    <div class="register-page__img"></div>
   </FormWrapper>
   <BaseLoader color="primary" v-else size="lg"/>
 </div>
@@ -356,6 +360,22 @@ const pageData = computed(() => page.pageData.value?.data || null)
   line-height: 130%;
 }
 
-// Блок обложки (register-page__img) удалён вместе с картинкой авторизации
-// из book_sib: брендинг не переносится, вёрстка обложки — зона C-11
+// Обложка карточки: контейнер по макету book_sib; брендированная картинка
+// КС не переносится (ревью Q3) — место под нейтральную обложку ядра.
+// picture вынесен из потока: иначе intrinsic-высота картинки
+// участвует в расчёте высоты флекс-строки и растягивает всю карточку
+.register-page__img{
+  position: relative;
+  overflow: hidden;
+
+  &> :deep(picture){
+    position: absolute;
+    inset: 0;
+  }
+
+  @include tablet{
+    display: none;
+  }
+}
+
 </style>

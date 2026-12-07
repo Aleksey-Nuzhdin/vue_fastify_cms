@@ -41,6 +41,7 @@
       "hasAccount": "Already have an account?",
       "signIn": "Sign in",
       "closed": "Registration is closed",
+      "closedDescription": "New user registration is temporarily closed. If you already have an account, please sign in.",
       "loading": "Loading",
       "popupErrorTitle": "Registration error",
       "popupMailNotSent": "The welcome email was not sent"

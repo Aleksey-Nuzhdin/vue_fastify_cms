@@ -88,9 +88,9 @@ const setNewPassword = async () => {
 <template>
   <FormWrapper class="forgot-password">
     <template v-if="status === 'init'">
-      <h2 class="forgot-password__title">{{ t('auth.forgot.title') }}</h2>
+      <h2 class="forgot-password__title">{{ $t('auth.forgot.title') }}</h2>
       <p class="forgot-password__info">
-        {{ t('auth.forgot.info') }}
+        {{ $t('auth.forgot.info') }}
       </p>
       <div>
         <BaseInput type="email"
@@ -102,17 +102,17 @@ const setNewPassword = async () => {
         <BaseLoader v-if="isLoading" overlay/>
       </div>
       <div class="forgot-password__link-container">
-        <RouterLink to="/login" class="base-link">{{ t('auth.forgot.login') }}</RouterLink>
+        <RouterLink to="/login" class="base-link">{{ $t('auth.forgot.login') }}</RouterLink>
         -
-        <RouterLink to="/register" class="base-link">{{ t('auth.forgot.register') }}</RouterLink>
+        <RouterLink to="/register" class="base-link">{{ $t('auth.forgot.register') }}</RouterLink>
       </div>
       <div class="forgot-password__buttons">
         <BaseButton @click="sendCode" color="accent" arrows
           :disabled="isLoading"
-        >{{ t('auth.forgot.sendCode') }}</BaseButton>
+        >{{ $t('auth.forgot.sendCode') }}</BaseButton>
         <BaseButton @click="status = 'code'" color="accent" variant="outline" arrows
           :disabled="isLoading"
-        >{{ t('auth.forgot.enterCode') }}</BaseButton>
+        >{{ $t('auth.forgot.enterCode') }}</BaseButton>
       </div>
       <div class="forgot-password__dots">
         <div class="forgot-password__dot"/>
@@ -120,11 +120,11 @@ const setNewPassword = async () => {
         <div class="forgot-password__dot"/>
       </div>
       <p class="forgot-password__info">
-        {{ t('auth.forgot.spamHint') }}
+        {{ $t('auth.forgot.spamHint') }}
       </p>
     </template>
     <template v-if="status === 'code'">
-      <h2 class="forgot-password__title">{{ t('auth.forgot.confirmTitle') }}</h2>
+      <h2 class="forgot-password__title">{{ $t('auth.forgot.confirmTitle') }}</h2>
       <BaseInput type="email"
         v-model="formValue.email"
         ref="inputEmail"
@@ -132,12 +132,12 @@ const setNewPassword = async () => {
       />
       <BaseInput type="text"
         v-model="formValue.code"
-        :placeholder="t('auth.forgot.codePlaceholder')"
+        :placeholder="$t('auth.forgot.codePlaceholder')"
       />
       <div>
         <BaseInput type="password"
           v-model="formValue.newPassword"
-          :placeholder="t('auth.forgot.newPasswordPlaceholder')"
+          :placeholder="$t('auth.forgot.newPasswordPlaceholder')"
         />
         <div class="error_text" v-if="errors.newPassword">{{ errors.newPassword }}</div>
       </div>
@@ -146,29 +146,29 @@ const setNewPassword = async () => {
       <div class="forgot-password__buttons">
         <BaseButton @click="setNewPassword"
           :disabled="isLoading" color="accent"
-        >{{ t('auth.forgot.apply') }}</BaseButton>
+        >{{ $t('auth.forgot.apply') }}</BaseButton>
         <BaseButton @click="status = 'init'"
           :disabled="isLoading" color="accent"
-        >{{ t('auth.forgot.back') }}</BaseButton>
+        >{{ $t('auth.forgot.back') }}</BaseButton>
       </div>
     </template>
     <template v-if="status === 'success'">
-      <h2 class="forgot-password__title">{{ t('auth.forgot.successTitle') }}</h2>
+      <h2 class="forgot-password__title">{{ $t('auth.forgot.successTitle') }}</h2>
       <div class="forgot-password__buttons">
         <RouterLink to="/login" >
-          <BaseButton width="100%" color="accent">{{ t('auth.forgot.signIn') }}</BaseButton>
+          <BaseButton width="100%" color="accent">{{ $t('auth.forgot.signIn') }}</BaseButton>
         </RouterLink>
       </div>
     </template>
     <template v-if="status === 'error'">
-      <h2 class="forgot-password__title">{{ t('auth.forgot.errorTitle') }}</h2>
+      <h2 class="forgot-password__title">{{ $t('auth.forgot.errorTitle') }}</h2>
       <div class="forgot-password__buttons">
         <BaseButton @click="status = 'init'" color="accent"
           :disabled="isLoading"
-        >{{ t('auth.forgot.sendCode') }}</BaseButton>
+        >{{ $t('auth.forgot.sendCode') }}</BaseButton>
         <BaseButton @click="status = 'code'" color="accent"
           :disabled="isLoading"
-        >{{ t('auth.forgot.enterCode') }}</BaseButton>
+        >{{ $t('auth.forgot.enterCode') }}</BaseButton>
       </div>
     </template>
   </FormWrapper>
