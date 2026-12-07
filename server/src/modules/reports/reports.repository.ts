@@ -37,13 +37,34 @@ export function createReportsRepository(db: Db) {
             let: { userId: '$userId' },
             pipeline: [
               { $match: { $expr: { $eq: ['$_id', '$$userId'] } } },
-              { $project: { name: 1, email: 1 } }
+              // Единого поля name у пользователя больше нет: анкета хранит
+              // ФИО тремя полями (C-10), имя собирается в $addFields ниже
+              { $project: { email: 1, lastName: 1, firstName: 1, middleName: 1 } }
             ],
             as: 'user'
           }
         },{
           $addFields: {
             user: { $arrayElemAt: ['$user', 0] }
+          }
+        },{
+          // Отчёты хранят и ищут автора как user.name (тип ReportBase.user);
+          // тип не меняем — модуль reports ждёт отдельной переделки. ФИО
+          // склеивается на лету: lastName/firstName обязательны в анкете,
+          // middleName может отсутствовать, хвостовой пробел срезает $trim
+          $addFields: {
+            'user.name': {
+              $trim: {
+                input: {
+                  $concat: [
+                    { $ifNull: ['$user.lastName', ''] }, ' ',
+                    { $ifNull: ['$user.firstName', ''] }, ' ',
+                    { $ifNull: ['$user.middleName', ''] }
+                  ]
+                },
+                chars: ' '
+              }
+            }
           }
         }]
       )

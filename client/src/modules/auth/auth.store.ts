@@ -7,6 +7,15 @@ import { USER_ROLES, canAccess, type AccessRule } from '@shared/constants'
 
 const normalizeEmail = (email?:string) => (email ?? '').trim().toLowerCase()
 
+// Сайт вводят как "example.ru" — без схемы такой href уводит на внутренний путь.
+// Сервер дописывает https:// у себя, здесь — чтобы то же значение сразу легло
+// в стор и показалось в профиле в том виде, в каком сохранилось
+const normalizeWebsite = (website?:string) => {
+  const value = (website ?? '').trim()
+  if( !value ) return ''
+  return /^https?:\/\//i.test(value) ? value : `https://${value}`
+}
+
 // Ключи, у которых значение — РОВНО string (литеральные union вроде role
 // исключаются: у них string не assignable обратно).
 type StringKey<T> = {
@@ -17,22 +26,22 @@ type StringKey<T> = {
 const EMPTY_USER: AuthUser = {
   _id: '',
   email: '',
-  name: '',
   roles: ['user'],
   avatar: '',
+  lastName: '',
+  firstName: '',
+  middleName: '',
+  organization: '',
   phone: '',
   city: '',
-  interests: [],
-  company: '',
-  bio: '',
-  plan: '',
+  website: '',
 } satisfies AuthUser
 
 // Перечисляем только string-поля. TS не даст вписать сюда не-string ключ
 // или опечатку — это и есть защита набора полей, без дженерик-гимнастики.
 const STRING_FIELDS: readonly StringKey<AuthUser>[] = [
-  '_id', 'email', 'name', 'avatar', 'phone',
-  'city', 'company', 'bio', 'plan',
+  '_id', 'email', 'avatar', 'lastName', 'firstName',
+  'middleName', 'organization', 'phone', 'city', 'website',
 ]
 
 // Берёт из сырых данных только валидные поля (для частичного мерджа в user).
@@ -49,7 +58,6 @@ function pickUserFields(data: Partial<AuthUser>): Partial<AuthUser> {
     const roles = data.roles.filter(role => USER_ROLES.includes(role))
     if (roles.length) res.roles = roles
   }
-  if (Array.isArray(data.interests)) res.interests = data.interests
 
   return res
 }
@@ -161,17 +169,17 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function register(userData:RegistrationDto):Promise<{status:boolean, error?:unknown, emailSent?:boolean}> {
-    const {name, phone, email, password, city, interests, company, bio, plan} = userData
+    const {lastName, firstName, middleName, organization, phone, email, password, city, website} = userData
     const registerData:RegistrationDto = {
       phone: phone.replace(/\D/g, ''),
       email: normalizeEmail(email),
       password: password.trim(),
-      name,
-      city,
-      interests,
-      company,
-      bio,
-      plan
+      lastName: lastName.trim(),
+      firstName: firstName.trim(),
+      middleName: middleName.trim(),
+      organization: organization.trim(),
+      city: city.trim(),
+      website: normalizeWebsite(website),
     }
     try {
       const { accessToken, emailSent } =await authApi.register(registerData)

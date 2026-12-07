@@ -2,6 +2,7 @@ import type { I18nFormConfig } from '../../seeds.types'
 
 const initionalValues = {
   title: "",
+  description: "",
   submitButton: "",
   isShow: true,
   consentLink: ""
@@ -10,6 +11,8 @@ const initionalValues = {
 export const pageRegisterFormConfig: I18nFormConfig<typeof initionalValues> = {
   id: "page-register",
   type: "page",
+  // page: "register" — поле конфига форм для группировки секций в админке
+  // (приедет с C-12 вместе с расширением I18nFormConfig/FormConfig)
   name: { ru: "Страница регистрации", en: "Registration page" },
   fields: [
     {
@@ -27,6 +30,13 @@ export const pageRegisterFormConfig: I18nFormConfig<typeof initionalValues> = {
       field: "isShow",
       options: { value:true },
       cols:4,
+    },
+    {
+      type: "input",
+      label: { ru: "Описание", en: "Description" },
+      placeholder: { ru: "Введите описание", en: "Enter description" },
+      field: "description",
+      options: { type: "textarea" }
     },
     {
       type: "input",

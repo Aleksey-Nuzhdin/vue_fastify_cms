@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useProfile } from '../composables/useProfile';
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup';
@@ -69,12 +69,12 @@ watch(formValue.value,()=>{
 </script>
 <template>
   <div class="profile-change-password">
-    <p class="profile-change-password__info">{{ t('profile.password.info') }}</p>
+    <p class="profile-change-password__info">{{ $t('profile.password.info') }}</p>
     <div class="profile-change-password__form">
-      <BaseInput type="password" :placeholder="t('profile.password.oldPlaceholder')"
+      <BaseInput type="password" :placeholder="$t('profile.password.oldPlaceholder')"
         v-model="formValue.oldPassword"
       />
-      <BaseInput type="password" :placeholder="t('profile.password.newPlaceholder')"
+      <BaseInput type="password" :placeholder="$t('profile.password.newPlaceholder')"
         v-model="formValue.newPassword"
       />
       <BaseLoader v-if="loading" overlay/>
@@ -85,17 +85,17 @@ watch(formValue.value,()=>{
       </p>
     </div>
     <!-- <div class="profile-change-password__forgot-password">
-      <RouterLink to="/forgot-password" class="base-link">{{ t('auth.login.forgotPassword') }}</RouterLink>
+      <RouterLink to="/forgot-password" class="base-link">{{ $t('auth.login.forgotPassword') }}</RouterLink>
     </div> -->
     <div class="profile-change-password__buttons">
       <BaseButton color="accent" size="xl"
         :disabled="loading || !!errorText"
         @click="sumbitChangePassword"
-      >{{ t('profile.actions.save') }}</BaseButton>
+      >{{ $t('profile.actions.save') }}</BaseButton>
       <!-- <BaseButton color="secondary"
         :disabled="loading"
         @click="cansel"
-      >{{ t('profile.actions.cancel') }}</BaseButton> -->
+      >{{ $t('profile.actions.cancel') }}</BaseButton> -->
     </div>
   </div>
 </template>
@@ -108,6 +108,9 @@ watch(formValue.value,()=>{
   gap: $spacing-lg;
   @include desktop{
     gap: $spacing-md;
+  }
+  @include mobile{
+    width: 100%;
   }
 }
 .error_text{

@@ -26,11 +26,14 @@ watch(formValue, (newVal, oldVal) => {
   errorText.value = ''
   if (newVal && oldVal === null && newVal.authors.length === 0 && user.value) {
     const author: ReportAuthor = {
-      name: user.value.name || '',
-      email: user.value.email || '',
+      // ФИО автора — строка в reports (ReportAuthor.name), у пользователя
+      // оно хранится тремя полями анкеты: склеиваем, как fullName на сервере.
       // Модуль reports перепишут в разделе 9 плана; пока поля автора,
       // которых больше нет у пользователя, инициализируются пустыми.
-      organization: '',
+      name: [user.value.lastName, user.value.firstName, user.value.middleName]
+        .filter(Boolean).join(' '),
+      email: user.value.email || '',
+      organization: user.value.organization || '',
       position: '',
       city: user.value.city || '',
       participation: '',

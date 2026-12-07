@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {ref} from 'vue'
 import { useI18n } from 'vue-i18n';
-import { UPLOAD_LIMITS, MB, IMAGE_MAX_SIDE } from '@shared/constants'
+import { UPLOAD_LIMITS, MB, IMAGE_MAX_INPUT_SIDE } from '@shared/constants'
 
 import { useProfile } from '../composables/useProfile';
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup';
@@ -32,10 +32,11 @@ const uploadAvatarHandler = async() => {
     return errorText.value = t('profile.avatar.tooLarge', { size: maxSizeMb })
   }
 
-  // Разрешение: сервер такую картинку не примет, поэтому и не отправляем
+  // Разрешение: сервер такую картинку не примет, поэтому и не отправляем.
+  // Всё, что меньше этого потолка, сервер сам ужмёт до IMAGE_MAX_SIDE
   const imageSize = await readImageSize(formValue.value)
-  if(imageSize && (imageSize.width > IMAGE_MAX_SIDE || imageSize.height > IMAGE_MAX_SIDE)){
-    return errorText.value = t('profile.avatar.tooLargeImage', { size: IMAGE_MAX_SIDE })
+  if(imageSize && (imageSize.width > IMAGE_MAX_INPUT_SIDE || imageSize.height > IMAGE_MAX_INPUT_SIDE)){
+    return errorText.value = t('profile.avatar.tooLargeImage', { size: IMAGE_MAX_INPUT_SIDE })
   }
 
   errorText.value = ""
@@ -49,7 +50,7 @@ const uploadAvatarHandler = async() => {
     }else if(res.code === 'FILE_TOO_LARGE'){
       errorText.value = t('profile.avatar.tooLarge', { size: maxSizeMb })
     }else if(res.code === 'IMAGE_TOO_LARGE'){
-      errorText.value = t('profile.avatar.tooLargeImage', { size: IMAGE_MAX_SIDE })
+      errorText.value = t('profile.avatar.tooLargeImage', { size: IMAGE_MAX_INPUT_SIDE })
     }else{
       showPopup.addErrorPopup(t('profile.avatar.error'))
     }
@@ -63,7 +64,7 @@ const uploadAvatarHandler = async() => {
     <BaseInputFile v-model="formValue" :errorText="errorText" accept="image/*" />
     <BaseLoader v-if="isLoading" overlay/>
   </div>
-  <BaseButton :disabled="isLoading" @click="uploadAvatarHandler">{{ t('profile.avatar.upload') }}</BaseButton>
+  <BaseButton :disabled="isLoading" @click="uploadAvatarHandler">{{ $t('profile.avatar.upload') }}</BaseButton>
 </template>
 <style lang="scss" scoped>
 .error_text{

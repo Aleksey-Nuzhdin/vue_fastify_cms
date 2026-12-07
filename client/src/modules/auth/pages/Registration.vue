@@ -28,11 +28,9 @@ watchEffect(() => {
   }
 })
 
-const isLoading = computed(() => !(
-  page.isLoading &&
-  config.isLoading &&
-  formValue.value !== null
-))
+// Данные страницы ждём наравне с формой: без них вместо карточки на миг
+// показалась бы заглушка «Регистрация закрыта» (isShow ещё не приехал)
+const isLoading = computed(() => formValue.value === null || page.isLoading.value)
 
 const router = useRouter()
 
@@ -53,24 +51,6 @@ const registerUser = async ()=>{
     })
   }
 }
-
-type ConfigType = typeof config.configData.value
-const setStep = (fields: string[]):ConfigType => {
-  return {
-    id: config.configData.value.id,
-    fields: config.configData.value.fields.filter(el=> fields.includes(el.field))
-  }
-}
-const step = ref(0)
-const stepMap = ref<ConfigType[]>([])
-
-watch(config.configData, ()=>{
-  stepMap.value[0] = setStep(['email', 'password','name'])
-  stepMap.value[1] = setStep(['phone', 'plan', 'interests'])
-  stepMap.value[2] = setStep(['company', 'bio', 'city', 'consent'])
-},{immediate: true})
-
-const configFormValue = computed<ConfigType | undefined>(() => stepMap.value[step.value])
 
 const { errors, addValidator, validateFields, onFieldUpdate } = useFormErrors(
   () => formValue.value
@@ -106,10 +86,21 @@ addValidator('email', (v) => {
   return true
 })
 
-addValidator('name', (v) => {
+addValidator('lastName', (v) => {
   if (!v) return t('validation.required')
   if(typeof v !== 'string') return t('validation.invalidValue')
-  if(v.split(' ').length < 2) return t('validation.fullName')
+  return true
+})
+
+addValidator('firstName', (v) => {
+  if (!v) return t('validation.required')
+  if(typeof v !== 'string') return t('validation.invalidValue')
+  return true
+})
+
+addValidator('city', (v) => {
+  if (!v) return t('validation.required')
+  if(typeof v !== 'string') return t('validation.invalidValue')
   return true
 })
 
@@ -130,202 +121,213 @@ addValidator('phone', (v) => {
   return true
 })
 
+// Сайт необязателен, но если заполнен — ждём домен с точкой. Схему дописывает
+// authStore.register(), поэтому ввод вида "website.ru" тут валиден
+const websiteRegular = /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i
+addValidator('website', (v) => {
+  if (!v) return true
+  if(typeof v !== 'string') return t('validation.invalidValue')
+  if(!websiteRegular.test(v.trim())) return t('validation.website.invalid')
+  return true
+})
+
 
 const consent = ref(false)
 const consentErrorText = ref('')
-const idConsentValidation = ref(false)
+const isConsentValidation = ref(false)
 watchEffect(() => {
-  if(!idConsentValidation.value) return
+  if(!isConsentValidation.value) return
   consentErrorText.value = consent.value ? '' : t('validation.consentRequired')
 })
 
-const hendleFormNextStep = () => {
-  if(step.value === 0){
-    if(!validateFields('email','password','name')) return
-    step.value = 1
-    return
-  }
-  if(step.value === 1){
-    if(!validateFields('phone')) return
-    step.value = 2
-    return
-  }
-  if(step.value === 2){
-    if(!consent.value){
-      idConsentValidation.value = true
-      consentErrorText.value = t('validation.consentRequired')
-      return
-    }
-    registerUser()
-  }
-}
+const handleSubmit = () => {
+  const isValidFields = validateFields(
+    'lastName', 'firstName', 'phone', 'email', 'city', 'website', 'password'
+  )
+  isConsentValidation.value = true
+  consentErrorText.value = consent.value ? '' : t('validation.consentRequired')
 
-const hendleFormBeforeStep = () => {
-  step.value--
-  if( step.value < 0 ) step.value = 0
+  if(!isValidFields || !consent.value) return
+  registerUser()
 }
 
 const pageData = computed(() => page.pageData.value?.data || null)
 
 </script>
 <template>
-<FormWrapper v-if="!isLoading && pageData?.isShow"
-  class="register-page__form"
->
-  <div class="register-page__form-title-block">
-    <div class="register-page__button-berore-step-block">
-      <BaseLinkArrow class="register-page__button-berore-step" direction="left"
-        v-if="step > 0"
-        @click="hendleFormBeforeStep">{{ t('auth.register.back') }}</BaseLinkArrow>
-    </div>
-    <h2 class="register-page__form-title">{{pageData.title}}</h2>
-    <p class="register-page__form-steps">
-      {{ step + 1 }} / {{ stepMap.length }}
-    </p>
-  </div>
-  <FormGenerator v-if="configFormValue"
-    class="register-page__form-generator"
-    v-model="formValue!"
-    :formConfig="configFormValue"
-    :errors="errors"
-    :onFieldUpdate="onFieldUpdate"
-  />
-  <div class="register-page__consent-wrapper" v-if="step === 2">
-    <div class="register-page__consent">
-      <BaseCheckbox v-model="consent" value >{{ t('auth.register.consentPrefix') }}&nbsp;</BaseCheckbox>
-      <a :href="pageData.consentLink" target="_blank">
-        {{ t('auth.register.consentLink') }}
-      </a>
-    </div>
-    <div class="register-page__consent-error" v-if="consentErrorText">{{ consentErrorText }}</div>
-  </div>
-  <div>
-
-  </div>
-  <BaseButton arrows size="lg" color="primary"
-    class="register-page__enter-button"
-    @click="hendleFormNextStep"
+<div class="container register-page__form-container">
+  <FormWrapper v-if="!isLoading && pageData?.isShow"
+    class="register-page__form"
   >
-    {{ step === 2 ? pageData.submitButton : t('auth.register.continue') }}
-  </BaseButton>
-  <div class="register-page__register-block">
-    <div class="register-page__register-dots">
-      <div class="register-page__register-dot"></div>
-      <div class="register-page__register-dot"></div>
-      <div class="register-page__register-dot"></div>
+    <div class="register-page__content">
+      <div class="register-page__head">
+        <h2 class="register-page__form-title">{{ pageData.title }}</h2>
+        <p class="register-page__form-description" v-if="pageData.description">
+          {{ pageData.description }}
+        </p>
+      </div>
+      <div class="register-page__form-block">
+        <FormGenerator class="register-page__form-generator"
+          v-model="formValue!"
+          :formConfig="config.configData.value"
+          :errors="errors"
+          :onFieldUpdate="onFieldUpdate"
+        />
+        <div class="register-page__consent-wrapper">
+          <div class="register-page__consent">
+            <BaseCheckbox v-model="consent" value >
+              <span>
+                {{ $t('auth.register.consentPrefix') }}&nbsp;
+                <a :href="pageData.consentLink" target="_blank"
+                class="register-page__consent-link"
+                >
+                  {{ $t('auth.register.consentLink') }}
+                </a>
+              </span>
+            </BaseCheckbox>
+          </div>
+          <div class="register-page__consent-error" v-if="consentErrorText">{{ consentErrorText }}</div>
+        </div>
+      </div>
+      <div class="register-page__enter-block">
+        <BaseButton size="lg" color="primary"
+          class="register-page__enter-button"
+          @click="handleSubmit"
+        >{{ pageData.submitButton }}</BaseButton>
+        <div class="register-page__login-block">
+          <div class="register-page__login-text">{{ $t('auth.register.hasAccount') }}</div>
+          <BaseLinkArrow routerLink to="/login">
+            {{ $t('auth.register.signIn') }}
+          </BaseLinkArrow>
+        </div>
+      </div>
     </div>
-    <div class="register-page__register-text">{{ t('auth.register.hasAccount') }}</div>
-    <BaseLinkArrow routerLink to="/login">
-      {{ t('auth.register.signIn') }}
-    </BaseLinkArrow>
-  </div>
-</FormWrapper>
-<FormWrapper v-else-if="!isLoading && !pageData?.isShow">
-  <h2 class="register-page__form-title">{{ t('auth.register.closed') }}</h2>
-  <p><br></p>
-  <div class="register-page__register-block">
-    <div class="register-page__register-dots">
-      <div class="register-page__register-dot"></div>
-      <div class="register-page__register-dot"></div>
-      <div class="register-page__register-dot"></div>
+    <!-- Обложка страницы регистрации (BaseImg) — зона C-11 «Страницы авторизации»:
+         картинки авторизации из book_sib не переносятся (брендинг), место пустое -->
+  </FormWrapper>
+  <!-- Заглушка «Регистрация закрыта»: семантика прежней версии VFC (без новых
+       ключей локали); финальный вид по макету book_sib — C-11 -->
+  <FormWrapper v-else-if="!isLoading && !pageData?.isShow"
+    class="register-page__form"
+  >
+    <div class="register-page__content register-page__content--closed">
+      <h2 class="register-page__form-title">{{ $t('auth.register.closed') }}</h2>
+      <div class="register-page__login-block">
+        <div class="register-page__login-text">{{ $t('auth.register.hasAccount') }}</div>
+        <BaseLinkArrow routerLink to="/login">
+          {{ $t('auth.register.signIn') }}
+        </BaseLinkArrow>
+      </div>
     </div>
-    <div class="register-page__register-text">{{ t('auth.register.hasAccount') }}</div>
-    <BaseLinkArrow routerLink to="/login">
-      {{ t('auth.register.signIn') }}
-    </BaseLinkArrow>
-  </div>
-</FormWrapper>
-<div v-else>{{ t('auth.register.loading') }}</div>
+  </FormWrapper>
+  <BaseLoader color="primary" v-else size="lg"/>
+</div>
 </template>
 <style lang="scss" scoped>
-
-.register-page__form{
-  width: calc($col-width-xl * 4 + $spacing-lg * 3);
-  &>*{ width: 100%; }
-
-  @include desktop{
-    width: calc($col-width-lg * 4 + $spacing-md * 3);
-  }
-
-  @include mobile{
-    width: 100%;
-    max-width: calc($col-width-lg * 4 + $spacing-md * 3);
-  }
-}
-.register-page__form-title-block{
+.register-page__form-container{
   display: flex;
-  justify-content: space-between;
-  margin-bottom: $spacing-xl;
+  justify-content: center;
   align-items: center;
-  &>*{
+}
+.register-page__form{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 32px;
+  width: width_cols(8);
+  align-items: stretch !important;
+  &>*{ flex: 1 0 0;  min-width: 0; }
+
+  height: var(--auth-content-height);
+  // пол — высота, которую реально требует форма: ниже неё поля начали бы
+  // вылезать за карточку. Картинка в расчёт не идёт, она вне потока
+  min-height: 755px;
+  max-height: 755px;
+
+  @include laptop{
     width: 100%;
+    min-height: 700px;
+    max-height: 700px;
+  }
+
+  @include tablet{
+    flex-direction: column;
+    width: 100%;
+    max-width: width_cols(8, 'md');
+    height: auto;
+    max-height: none;
   }
 }
-.register-page__button-berore-step-block{
+
+.register-page__content{
   display: flex;
-  justify-content: flex-start;
-}
-.register-page__button-berore-step{
-  cursor: pointer;
-}
-.register-page__form-title{
-  color: $color-primary;
-  text-align: center;
-  font-family: $font-title;
-  font-size: 30px;
-  font-weight: 500;
-}
-.register-page__form-steps{
-  text-align: right;
-  color: $color-accent;
-  font-family: $font-title;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 500;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
 }
 
-.register-page__form-generator{
-  margin-bottom: $spacing-lg;
+.register-page__content--closed{
+  justify-content: center;
+  align-items: center;
+  gap: $spacing-xl;
 }
-.register-page__enter-button{
-  margin-bottom: $spacing-lg;
+
+.register-page__head{
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.register-page__form-title{
+  font-family: $font-title;
+  font-size: 32px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.register-page__form-description, .register-page__form-description__closed{
+  font-size: 16px;
+  font-weight: 350;
+  line-height: 140%;
 
   @include desktop{
-    margin-bottom: $spacing-md;
+    font-size: 14px;
   }
 }
 
-.register-page__register-block{
+.register-page__form-description__closed{
+  text-align: center;
+}
+
+.register-page__form-block{
   display: flex;
   flex-direction: column;
   gap: $spacing-lg;
-  align-items: center;
-  @include desktop{
-    gap: $spacing-md;
-  }
-
-  @include laptop{
-    gap: $spacing-sm;
-  }
 }
 
+.register-page__form-generator{
+  // Поля приезжают с cols: 6 — на узких экранах ужимаем сетку до 6 колонок,
+  // и та же шестёрка становится одним полем в строку
+  @include mobile{
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
 
 .register-page__consent-wrapper{
   display: flex;
   flex-direction: column;
   gap: $spacing-xs;
-  margin-bottom: $spacing-lg;
 }
 .register-page__consent{
-
   display: flex;
   align-items: center;
 
-  &>a{
-    color: $color-blue;
-    text-decoration: underline;
-    margin-left: 5px;
-  }
+
+}
+
+.register-page__consent-link{
+  color: $color-accent;
+  text-decoration: underline;
 }
 
 .register-page__consent-error{
@@ -333,24 +335,27 @@ const pageData = computed(() => page.pageData.value?.data || null)
   color: $color-error;
 }
 
-.register-page__register-dots{
+.register-page__enter-block{
   display: flex;
-  gap: 8px;
-}
-.register-page__register-dot{
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: $color-accent;
-}
-.register-page__register-text{
-  font-size: 18px;
-  font-weight: 350;
-
-
-  @include desktop{
-    font-size: 16px;
-  }
+  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
 }
 
+.register-page__login-block{
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.register-page__login-text{
+  font-family: $font-title;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 130%;
+}
+
+// Блок обложки (register-page__img) удалён вместе с картинкой авторизации
+// из book_sib: брендинг не переносится, вёрстка обложки — зона C-11
 </style>

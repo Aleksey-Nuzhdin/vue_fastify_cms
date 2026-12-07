@@ -7,8 +7,8 @@ export interface ResponseRegister {
   emailSent: boolean
 }
 
-// Имя в токене не носим: права решают только roles, а анкетные поля читаются
-// из БД по _id. Что лежит в payload — см. getAccessAndRefreshTokens
+// ФИО в токене не носим: хранимого поля name больше нет, а потребители
+// payload читают только _id и roles
 export interface PayloadAccess extends Pick<UserBase, 'email' | 'roles' | '_id'> {
   type: 'access'
   uuid: string

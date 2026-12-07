@@ -4,30 +4,75 @@ import type { Register } from '@shared/types/form/pages'
 const initionalValues: Register.InitionalValues = {
   email: "",
   password: "",
-  name: "",
-  phone:"",
-  plan:"",
-  interests:[],
-  company:"",
-  bio:"",
-  city:"",
+  lastName: "",
+  firstName: "",
+  middleName: "",
+  organization: "",
+  phone: "",
+  city: "",
+  website: "",
 }
 
+// Порядок полей = порядок в макете: сетка FormGenerator из 12 колонок,
+// cols: 6 на каждое поле даёт две колонки, поля идут построчно.
+// Пароль в макете не нарисован — он последний, чтобы не ломать пары.
 export const registerFormConfig: I18nFormConfig<Register.InitionalValues> = {
   id: "register",
   name: { ru: "Регистрация", en: "Registration" },
   type: "form",
   fields: [
-    //step 1
     {
       type: "input",
       label:'',
-      placeholder: { ru: "Фамилия, имя, отчество", en: "Full name" },
-      field: "name",
+      placeholder: { ru: "Фамилия", en: "Last name" },
+      field: "lastName",
       options: {
         type: "text",
         required: true
-      }
+      },
+      cols: 6,
+    },
+    {
+      type: "input",
+      label:'',
+      placeholder: { ru: "Имя", en: "First name" },
+      field: "firstName",
+      options: {
+        type: "text",
+        required: true
+      },
+      cols: 6,
+    },
+    {
+      type: "input",
+      label:'',
+      placeholder: { ru: "Отчество", en: "Middle name" },
+      field: "middleName",
+      options: {
+        type: "text",
+      },
+      cols: 6,
+    },
+    {
+      type: "input",
+      label:'',
+      placeholder: { ru: "Организация", en: "Organization" },
+      field: "organization",
+      options: {
+        type: "text",
+      },
+      cols: 6,
+    },
+    {
+      type: "input",
+      label:'',
+      placeholder: { ru: "Телефон", en: "Phone" },
+      field: "phone",
+      options: {
+        type: "tel",
+        required: true
+      },
+      cols: 6,
     },
     {
       type: "input",
@@ -37,7 +82,29 @@ export const registerFormConfig: I18nFormConfig<Register.InitionalValues> = {
       options: {
         type: "email",
         required: true
-      }
+      },
+      cols: 6,
+    },
+    {
+      type: "input",
+      label:'',
+      placeholder: { ru: "Город", en: "City" },
+      field: "city",
+      options: {
+        type: "text",
+        required: true
+      },
+      cols: 6,
+    },
+    {
+      type: "input",
+      label:'',
+      placeholder: { ru: "Сайт", en: "Website" },
+      field: "website",
+      options: {
+        type: "url",
+      },
+      cols: 6,
     },
     {
       type: "input",
@@ -47,90 +114,9 @@ export const registerFormConfig: I18nFormConfig<Register.InitionalValues> = {
       options: {
         type: "password",
         required: true
-      }
+      },
+      cols: 6,
     },
-    //step 2
-    {
-      type: "input",
-      label:'',
-      placeholder: { ru: "Телефон", en: "Phone" },
-      field: "phone",
-      options: {
-        type: "tel",
-        required: true
-      }
-    },{
-      type: "select",
-      label:'',
-      placeholder: { ru: "Тариф", en: "Plan" },
-      field: "plan",
-      options: {
-        options:[{
-          value: "basic",
-          title: { ru: "Базовый", en: "Basic" }
-        },{
-          value: "pro",
-          title: { ru: "Про", en: "Pro" }
-        },{
-          value: "enterprise",
-          title: { ru: "Корпоративный", en: "Enterprise" }
-        }]
-      }
-    },{
-      type: "multi-select",
-      label:'',
-      placeholder: { ru: "Интересы", en: "Interests" },
-      field: "interests",
-      options: {
-        options:[{
-          value: "design",
-          title: { ru: "Дизайн", en: "Design" }
-        },{
-          value: "development",
-          title: { ru: "Разработка", en: "Development" }
-        },{
-          value: "marketing",
-          title: { ru: "Маркетинг", en: "Marketing" }
-        }]
-      }
-    },
-    //step 3
-    {
-      type: "input",
-      label:'',
-      placeholder: { ru: "Компания", en: "Company" },
-      field: "company",
-      options: {
-        type: "text",
-      }
-    },{
-      type: "input",
-      label:'',
-      placeholder: { ru: "О себе", en: "Bio" },
-      field: "bio",
-      options: {
-        type: "textarea",
-      }
-    },{
-      type: "input",
-      label:'',
-      placeholder: { ru: "Город", en: "City" },
-      field: "city",
-      options: {
-        type: "text",
-      }
-    },
-    // {
-    //   type: "checkbox",
-    //   label:'',
-    //   placeholder: { ru: "", en: "" },
-    //   field: "consent",
-    //   options: {
-    //     value: true
-    //   }
-    // },
-
-
   ],
   initionalValues
 }

@@ -8,6 +8,7 @@ import { deepMerge } from '@/shared/composables/utils/useDeepMerge'
 import { useAdminUser } from '../composables/useAdminUser'
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup'
 import { useConfigData } from '@/shared/composables/content/useConfigData'
+import { usePermissions } from '@/shared/composables/usePermissions'
 import { USER_ROLES } from '@shared/constants'
 
 import type { Profile } from '@shared/types/form/pages'
@@ -19,6 +20,8 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{
   user: ReturnUser
 }>()
+
+const { isSuperAdmin, can } = usePermissions()
 
 const { t } = useI18n()
 const showPopup = useShowPopup()
@@ -45,6 +48,11 @@ const opentEditModal = () => {
   editModal.openModal()
 }
 
+// Хранимого поля с полным именем нет — склеиваем из трёх частей
+const fullName = computed(() =>
+  [props.user.lastName, props.user.firstName, props.user.middleName].filter(Boolean).join(' ')
+)
+
 const config = useConfigData<Profile.InitionalValues>('profile')
 
 const formConfig = computed(() => {
@@ -56,7 +64,9 @@ const formConfig = computed(() => {
   //   placeholder:'Введите новый пароль',
   //   options:{ type:'password' }
   // })
-  // Ролей может быть несколько: права суммируются (см. ACCESS).
+  // Роли раздаёт только users:manageRoles — куратору конкурса, который
+  // смотрит пользователей, поле не показываем вовсе
+  if (!can('users:manageRoles')) return res
   // Список строится из USER_ROLES, а не руками: иначе новая роль молча
   // выпадает из админки
   res.fields.push({
@@ -64,12 +74,13 @@ const formConfig = computed(() => {
     label: t('admin.users.rolesLabel'),
     type:'multi-select',
     placeholder: t('admin.users.rolesPlaceholder'),
-    // superAdmin в списке не предлагаем: выдача этой роли — только суперадмину
-    // (users:grantSuperAdmin в ACCESS); сервер все равно режет её в sanitizeRoles,
-    // UI не должен уметь слать её раньше. seasonCurator — та же логика
     options:{ options: USER_ROLES
-      .filter(role => role !== 'superAdmin')
-      .filter(role => role !== 'seasonCurator')
+      // superAdmin показываем только суперадмину: сервер это всё равно
+      // отрежет в sanitizeRoles, но предлагать недоступное незачем
+      .filter(role => role !== 'superAdmin' || isSuperAdmin.value)
+      // seasonCurator — та же логика: роль даёт смену сезона (архивация
+      // данных), выдать её может только superAdmin
+      .filter(role => role !== 'seasonCurator' || can('users:grantSeasonCurator'))
       .map(role => ({ value: role, title: t(`admin.users.roles.${role}`) }))
     }
   })
@@ -85,18 +96,18 @@ const editUser = async ()=>{
 
 </script>
 <template>
-<div class="admin-user-card base-block-md">
+<div class="admin-user-card">
   <div class="admin-user-card__content">
-    <div class="admin-user-card__name">{{ user.name }}</div>
+    <div class="admin-user-card__name">{{ fullName || $t('admin.users.notSpecified') }}</div>
     <div class="admin-user-card__separator">/</div>
     <div class="admin-user-card__email">{{ user.email }}</div>
     <div class="admin-user-card__separator">/</div>
-    <div class="admin-user-card__plan">
-      {{ $t(`admin__user-card__plan.${user.plan}`, $t('admin__user-card__plan.undefined') ) }}
+    <div class="admin-user-card__phone">
+      {{ user.phone || $t('admin.users.notSpecified') }}
     </div>
     <div class="admin-user-card__separator">/</div>
-    <div class="admin-user-card__company">
-      {{ user.company || $t('admin__user-card__plan.undefined') }}
+    <div class="admin-user-card__organization">
+      {{ user.organization || $t('admin.users.notSpecified') }}
     </div>
     <!-- <div class="admin-user-card__separator">/</div> -->
     <!-- <div class="admin-user-card__status">
@@ -105,9 +116,12 @@ const editUser = async ()=>{
     </div> -->
   </div>
   <div class="admin-user-card__actions">
-    <BaseButton color="accent" icon="edit" @click="opentEditModal" />
+    <BaseButton color="accent" icon="edit" @click="opentEditModal" radius="none" size="md" />
     <!-- <BaseButton color="accent" icon="eye-show" /> -->
-    <BaseButton color="error" icon="trash" @click="deletModal.openModal" v-can="'users:delete'" />
+    <BaseButton
+      v-can="'users:delete'"
+      color="error" icon="trash" @click="deletModal.openModal" radius="none" size="md"
+    />
   </div>
 </div>
 <BaseModal :id="MODAL_ID" :title="$t('admin.users.editTitle')">
@@ -129,25 +143,24 @@ const editUser = async ()=>{
   {{ $t('admin.users.confirmDeleteUser') }}
   <br />
   <br />
-  <b>&laquo;{{ user.name }}&raquo;</b>?
+  <b>&laquo;{{ fullName || user.email }}&raquo;</b>?
 </ModaelDelete>
 </template>
 <style lang="scss" scoped>
 .admin-user-card{
   display: flex;
-  gap: $spacing-lg;
+  gap: $spacing-sm;
   justify-content: space-between;
-  align-items: center;
+  border: 1px solid $color-gray-200;
+  padding: 8px;
 }
+// width: 100px + flex-grow: ширина берётся из родителя, а не из текста —
+// длинное имя или email режутся многоточием, а не распирают карточку
 .admin-user-card__content{
+  width: 100px;
   display: flex;
-  gap: $spacing-md;
-  justify-content: space-between;
+  gap: $spacing-xs;
   align-items: center;
-  font-size: 18px;
-  @include desktop{
-    font-size: 16px;
-  }
   flex-grow: 1;
 }
 .admin-user-card__separator{
@@ -157,7 +170,7 @@ const editUser = async ()=>{
 }
 
 .admin-user-card__name, .admin-user-card__email,
-.admin-user-card__plan, .admin-user-card__company{
+.admin-user-card__phone, .admin-user-card__organization{
   font-size: 18px;
   flex: 0 0 120px;
   @include text-ellipsis;
@@ -167,20 +180,22 @@ const editUser = async ()=>{
 }
 .admin-user-card__name{
   flex-basis: 300px;
+  flex-grow: 1;
 }
 .admin-user-card__email{
-  flex-basis: 200px;
+  flex-basis: 300px;
 }
-.admin-user-card__plan{
-  flex-basis: 150px;
+.admin-user-card__phone{
+  flex-basis: 180px;
 }
-.admin-user-card__company{
-  flex-basis: 150px;
+.admin-user-card__organization{
+  flex-basis: 550px;
 }
 
 .admin-user-card__actions{
+  flex-shrink: 0;
   display: flex;
-  gap: $spacing-md;
+  gap: $spacing-sm;
 }
 .admin-user-card__form-edit{
   display: flex;

@@ -50,5 +50,10 @@ export function useAdminUsers(filter?: GetUsersQuery) {
     { immediate: true },
   )
 
-  return { list, filters, setFilters, setPage, pagination }
+  const years = useQuery({
+    queryKey: ['admin-users-years'],
+    queryFn: api.fetchRegistrationYears,
+  })
+
+  return { list, years, filters, setFilters, setPage, pagination }
 }

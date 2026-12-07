@@ -19,14 +19,14 @@ export function useAdminUser(id:string){
 
   const updateUser = async (id:string, data: UpdateUserDto) => {
     const updateData = buildUpdate<UpdateUserDto>({
-      name: data.name ?? null,
       avatar: null,
+      lastName: data.lastName ?? null,
+      firstName: data.firstName ?? null,
+      middleName: data.middleName ?? null,
+      organization: data.organization ?? null,
       phone: data.phone ?? null,
       city: data.city ?? null,
-      interests: data.interests ?? null,
-      company: data.company ?? null,
-      bio: data.bio ?? null,
-      plan: data.plan ?? null,
+      website: data.website ?? null,
       password: data.password ?? null,
       roles: data.roles ?? null,
     })

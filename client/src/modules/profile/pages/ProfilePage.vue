@@ -4,13 +4,10 @@ import BaseModal from '@/shared/components/Modal/BaseModal.vue';
 import ProfileChangePassword from '../components/ProfileChangePassword.vue';
 
 import { ref, watchEffect } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useProfile } from '../composables/useProfile';
 import { useModal } from '@/shared/components/Modal/composables/useModal';
 import { useShowPopup } from '@/shared/components/Popup/useShowPopup';
 
-
-const { t } = useI18n()
 const profile = useProfile()
 const {initPersonValue, getInitionalValues, configData} = profile
 
@@ -58,7 +55,7 @@ const saveEdit = async ()=>{
 </script>
 <template>
   <div class="profile-content">
-    <div class="profile-info base-block">
+    <div class="profile-info">
       <FormGenerator v-if="formValue !== null"
         class="profile__form-generator"
         v-model="formValue"
@@ -67,31 +64,32 @@ const saveEdit = async ()=>{
       />
       <BaseLoader v-if="isLoading" overlay/>
     </div>
+    <div class="hr"></div>
     <div class="profile__buttons-container">
       <template v-if="!isEditing">
-        <BaseButton @click="startEdit" color="accent" size="lg">{{ t('profile.actions.edit') }}</BaseButton>
-        <BaseButton @click="openModal" size="lg" color="accent" variant="outline">{{ t('profile.actions.changePassword') }}</BaseButton>
+        <BaseButton @click="startEdit" color="accent">{{ $t('profile.actions.edit') }}</BaseButton>
+        <BaseButton @click="openModal" color="accent" variant="outline">{{ $t('profile.actions.changePassword') }}</BaseButton>
       </template>
       <template v-else>
         <div class="profile__edit__buttons-container">
           <BaseButton color="accent"
             @click="saveEdit"
             :disabled="isLoading"
-            size="lg"
-          >{{ t('profile.actions.save') }}</BaseButton>
+
+          >{{ $t('profile.actions.save') }}</BaseButton>
           <button class="profile__cancel-edit-button gray" @click="canselEdit" :disabled="isLoading"
-          >{{ t('profile.actions.cancel') }}</button>
+          >{{ $t('profile.actions.cancel') }}</button>
           <!-- <BaseButton color="secondary"
             :disabled="isLoading"
             @click="canselEdit"
-            size="lg"
-          >{{ t('profile.actions.cancel') }}</BaseButton> -->
+
+          >{{ $t('profile.actions.cancel') }}</BaseButton> -->
         </div>
       </template>
 
     </div>
   </div>
-  <BaseModal :id="MODAL_ID_EDIT" :title="t('profile.actions.changePassword')">
+  <BaseModal :id="MODAL_ID_EDIT" :title="$t('profile.actions.changePassword')">
     <ProfileChangePassword @close="closeModal"/>
   </BaseModal>
 </template>
@@ -118,7 +116,7 @@ const saveEdit = async ()=>{
   gap: $spacing-lg;
 
   button{
-    width: 200px;
+    width: 300px;
   }
   @include desktop{
     gap: $spacing-md;
@@ -130,18 +128,20 @@ const saveEdit = async ()=>{
       flex:1 1 0;
     }
   }
-  @include mobile-only{
+  @include mobile{
     flex-direction: column;
+    gap: 12px;
     width: 100%;
   }
+
 }
 
 .profile__form-generator{
   @include laptop{
-    grid-template-columns: repeat(8, 1fr);
+    grid-template-columns: repeat(12, 1fr);
   }
   @include mobile{
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 
@@ -149,6 +149,8 @@ const saveEdit = async ()=>{
   display: flex;
   justify-content: space-between;
   width: 100%;
+
+
 }
 .profile__cancel-edit-button{
   color: $color-accent;

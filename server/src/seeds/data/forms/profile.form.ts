@@ -2,31 +2,79 @@ import type { I18nFormConfig } from '../../seeds.types'
 import type { Profile } from '@shared/types/form/pages'
 
 const initionalValues: Profile.InitionalValues = {
-  name:"",
-  email:"",
+  lastName:"",
+  firstName:"",
+  middleName:"",
+  organization:"",
   phone:"",
-  plan:"",
-  interests:[],
-  company:"",
-  bio:"",
+  email:"",
   city:"",
+  website:"",
   _id:'',
   roles:['user'],
 }
 
+// Порядок полей — как в макете анкеты:
+// Фамилия / Имя, Отчество / Организация, Телефон / Email, Город / Сайт.
+// Звёздочку у обязательных рисует BaseInput по options.required.
+// Эту же форму админка переиспользует для редактирования пользователя,
+// дописывая в рантайме поле roles (AdminUserCard.vue).
 export const profileFormConfig: I18nFormConfig<Profile.InitionalValues> = {
   id: "profile",
   name: { ru: "Профиль", en: "Profile" },
   type: "form",
   fields: [
-     {
+    {
       type: "input",
-      label: { ru: "Фамилия, Имя, Отчество", en: "Full name" },
-      placeholder: { ru: "Введите свое ФИО", en: "Enter your full name" },
-      field: "name",
-      cols: 4,
+      label: { ru: "Фамилия", en: "Last name" },
+      placeholder: { ru: "Введите фамилию", en: "Enter your last name" },
+      field: "lastName",
+      cols: 6,
       options: {
         type: "text",
+        required: true,
+      }
+    },
+    {
+      type: "input",
+      label: { ru: "Имя", en: "First name" },
+      placeholder: { ru: "Введите имя", en: "Enter your first name" },
+      field: "firstName",
+      cols: 6,
+      options: {
+        type: "text",
+        required: true,
+      }
+    },
+    {
+      type: "input",
+      label: { ru: "Отчество", en: "Middle name" },
+      placeholder: { ru: "Введите отчество", en: "Enter your middle name" },
+      field: "middleName",
+      cols: 6,
+      options: {
+        type: "text",
+      }
+    },
+    {
+      type: "input",
+      label: { ru: "Организация", en: "Organization" },
+      placeholder: { ru: "Введите организацию", en: "Enter your organization" },
+      field: "organization",
+      cols: 6,
+      options: {
+        type: "text",
+      }
+    },
+    {
+      type: "input",
+      label: { ru: "Телефон", en: "Phone" },
+      placeholder: { ru: "Введите телефон", en: "Enter your phone" },
+      field: "phone",
+      cols: 6,
+      options: {
+        type: "tel",
+        required: true,
       }
     },
     {
@@ -34,84 +82,34 @@ export const profileFormConfig: I18nFormConfig<Profile.InitionalValues> = {
       label: "Email",
       placeholder: { ru: "Введите свой email", en: "Enter your email" },
       field: "email",
-      cols: 4,
+      cols: 6,
       options: {
         type: "email",
+        required: true,
+        // Email — логин: меняется только через смену почты, не через профиль
+        // (UpdateProfileDto его исключает)
         readonly: true
       }
     },
     {
-      cols: 4,
       type: "input",
-      label: { ru: "Телефон", en: "Phone" },
-      placeholder: { ru: "", en: "" },
-      field: "phone",
+      label: { ru: "Город", en: "City" },
+      placeholder: { ru: "Введите город", en: "Enter your city" },
+      field: "city",
+      cols: 6,
       options: {
-        type: "tel",
-      }
-    },{
-      cols: 4,
-      type: "select",
-      label: { ru: "Тариф", en: "Plan" },
-      placeholder: { ru: "", en: "" },
-      field: "plan",
-      options: {
-        options:[{
-          value: "basic",
-          title: { ru: "Базовый", en: "Basic" }
-        },{
-          value: "pro",
-          title: { ru: "Про", en: "Pro" }
-        },{
-          value: "enterprise",
-          title: { ru: "Корпоративный", en: "Enterprise" }
-        }]
-      }
-    },{
-      cols: 4,
-      type: "multi-select",
-      label: { ru: "Интересы", en: "Interests" },
-      placeholder: { ru: "", en: "" },
-      field: "interests",
-      options: {
-        options:[{
-          value: "design",
-          title: { ru: "Дизайн", en: "Design" }
-        },{
-          value: "development",
-          title: { ru: "Разработка", en: "Development" }
-        },{
-          value: "marketing",
-          title: { ru: "Маркетинг", en: "Marketing" }
-        }]
+        type: "text",
+        required: true,
       }
     },
     {
-      cols: 4,
       type: "input",
-      label: { ru: "Компания", en: "Company" },
-      placeholder: { ru: "", en: "" },
-      field: "company",
+      label: { ru: "Сайт", en: "Website" },
+      placeholder: { ru: "Введите адрес сайта", en: "Enter your website" },
+      field: "website",
+      cols: 6,
       options: {
-        type: "text",
-      }
-    },{
-      cols: 4,
-      type: "input",
-      label: { ru: "О себе", en: "Bio" },
-      placeholder: { ru: "", en: "" },
-      field: "bio",
-      options: {
-        type: "textarea",
-      }
-    },{
-      cols: 4,
-      type: "input",
-      label: { ru: "Город", en: "City" },
-      placeholder: { ru: "", en: "" },
-      field: "city",
-      options: {
-        type: "text",
+        type: "url",
       }
     },
   ],

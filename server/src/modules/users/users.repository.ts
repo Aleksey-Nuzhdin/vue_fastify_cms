@@ -15,15 +15,35 @@ export function createUsersRepository(db: Db) {
     findByEmail: (email: string) => collection.findOne({ email }),
 
     findList: (params: GetUsersQuery) =>{
-      const { skip = 0, limit, name, email, phone, plan } = params
+      const { skip = 0, limit, name, email, phone, organization, year, sort } = params
+
+      // ФИО лежит тремя полями, поэтому строка поиска матчится на любое из них
+      const nameMatch = name ? {
+        $or: [
+          { lastName:   { $regex: name, $options: 'i' } },
+          { firstName:  { $regex: name, $options: 'i' } },
+          { middleName: { $regex: name, $options: 'i' } },
+        ]
+      } : {}
+
+      // createdAt хранится числом (ms), поэтому год — это диапазон таймстемпов
+      const yearNumber = Number(year)
+      const yearMatch = yearNumber > 0 ? {
+        createdAt: { $gte: Date.UTC(yearNumber, 0, 1), $lt: Date.UTC(yearNumber + 1, 0, 1) }
+      } : {}
 
       const aggregation: Document[] = [{
         $match: {
-          ...(name && { name: { $regex: name, $options: 'i' } }),
+          ...nameMatch,
+          ...yearMatch,
           ...(email && { email: { $regex: email, $options: 'i' } }),
           ...(phone && { phone: { $regex: phone, $options: 'i' } }),
-          ...(plan && { plan: { $regex: plan, $options: 'i' } }),
+          ...(organization && { organization: { $regex: organization, $options: 'i' } }),
         }
+      },{
+        // По умолчанию новые сверху. По _id, а не createdAt: _id есть у всех
+        // документов (в т.ч. у засеянных без createdAt) и растёт в порядке вставки
+        $sort: { _id: sort === 'oldest' ? 1 : -1 }
       },{
         $unset: ['password', 'createdAt', 'updatedAt']
       }]
@@ -46,6 +66,17 @@ export function createUsersRepository(db: Db) {
 
       type AggregationUser = Omit<WithId<UserDocument>, 'password' | 'createdAt' | 'updatedAt'>
       return collection.aggregate<ReturnUserList<AggregationUser>>(aggregation).toArray()
+    },
+
+    // Годы, в которые были регистрации, — опции фильтра в админке.
+    // $add(Date, ms) вместо $toDate: на проде MongoDB старше 5.0
+    findRegistrationYears: async () => {
+      const rows = await collection.aggregate<{ _id: number }>([
+        { $match: { createdAt: { $type: 'number' } } },
+        { $group: { _id: { $year: { $add: [new Date(0), '$createdAt'] } } } },
+        { $sort: { _id: -1 } },
+      ]).toArray()
+      return rows.map(row => row._id)
     },
 
     create: async (data: CreateUserData) => {

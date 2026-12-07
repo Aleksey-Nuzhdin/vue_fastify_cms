@@ -5,19 +5,12 @@
     "draft":"Draft",
     "rejected":"Rejected"
   },
-  "admin__user-card__plan":{
-    "basic":"Basic",
-    "pro":"Pro",
-    "enterprise":"Enterprise",
-    "undefined":"Not specified"
-  },
   "validation": {
     "required": "Required field",
     "invalidValue": "Invalid value",
     "minLength": "Minimum {n} characters",
     "maxLength": "Maximum {n} characters",
     "passwordPattern": "Password must contain only Latin letters, digits and special characters",
-    "fullName": "Enter your full name",
     "phoneIncomplete": "Enter the full phone number",
     "consentRequired": "Consent is required to register",
     "email": {
@@ -26,6 +19,9 @@
       "taken": "Email is already taken",
       "required": "Enter your email",
       "invalidShort": "Enter a valid email"
+    },
+    "website": {
+      "invalid": "Enter a website address, e.g. example.com"
     }
   },
   "auth": {
@@ -275,8 +271,15 @@
       "namePlaceholder": "Name",
       "emailPlaceholder": "Email",
       "phonePlaceholder": "Phone",
-      "planPlaceholder": "Plan",
-      "planAll": "All",
+      "organizationPlaceholder": "Organization",
+      "yearPlaceholder": "Registration year",
+      "yearFilterAll": "All years",
+      "sortPlaceholder": "Order",
+      "sort": {
+        "newest": "Newest first",
+        "oldest": "Oldest first"
+      },
+      "notSpecified": "Not specified",
       "empty": "List is empty",
       "rolesLabel": "Roles",
       "rolesPlaceholder": "Select roles",

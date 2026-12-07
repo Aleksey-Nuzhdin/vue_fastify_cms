@@ -4,19 +4,20 @@ import { notFoundError, conflictError, validationError, forbiddenError } from '.
 import { canAccess, USER_ROLES } from '@shared/constants'
 import type { AccessKey, UserRole } from '@shared/constants'
 import { buildUpdate } from '../../common/utils/buildUpdate'
+import { normalizePhone, normalizeWebsite } from '../../common/utils/user.normalize'
 import type { ObjectId } from 'mongodb'
 import type { FastifyRedis } from '@fastify/redis'
 import { revokeUserTokens } from '../../common/utils/revokeUserTokens'
 
 import bcrypt from 'bcrypt'
 
-import type {
+import type { 
   CreateUserPayload,
   CreateUserData,
-  UpdateUserPayload,
-  UpdateUserData,
-  ReturnUser,
-  GetUsersQuery
+  UpdateUserPayload, 
+  UpdateUserData, 
+  ReturnUser, 
+  GetUsersQuery 
 } from './users.types'
 import type { PayloadAccess } from '../auth/auth.types'
 
@@ -27,14 +28,20 @@ export function toPublicUser(u: ReturnUser<ObjectId | string>): ReturnUser<strin
     email: u.email,
     roles: u.roles,
     avatar: u.avatar,
-    name: u.name,
+    lastName: u.lastName,
+    firstName: u.firstName,
+    middleName: u.middleName,
+    organization: u.organization,
     phone: u.phone,
-    plan: u.plan,
-    interests: u.interests,
-    company: u.company,
-    bio: u.bio,
     city: u.city,
+    website: u.website,
   }
+}
+
+// ФИО одной строкой. Хранимого поля name нет — склеиваем там, где имя нужно
+// целиком (письма, карточки, автозаполнение автора доклада)
+export function fullName(u: Pick<ReturnUser, 'lastName' | 'firstName' | 'middleName'>): string {
+  return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(' ')
 }
 
 
@@ -101,11 +108,13 @@ export function createUsersService(repo: UsersRepository, redis: FastifyRedis) {
 
     findList: async (params: GetUsersQuery)=>{
       const {list, count} = (await repo.findList(params))[0]
-      return {
+      return { 
         count,
         list: list.map( el => toPublicUser(el) ),
       }
     },
+
+    getRegistrationYears: () => repo.findRegistrationYears(),
 
     create: async (data: CreateUserPayload, performedBy: PayloadAccess ) => {
       const email = normalizeEmail(data.email)
@@ -125,12 +134,14 @@ export function createUsersService(repo: UsersRepository, redis: FastifyRedis) {
         email,
         roles,
         password: hashPassword,
+        phone: normalizePhone(data.phone),
+        website: normalizeWebsite(data.website),
       }
 
       const createdUser = await repo.create(createUser)
 
       if( !createdUser ) throw conflictError('User not created')
-
+    
       return toPublicUser(createdUser)
     },
 
@@ -150,14 +161,14 @@ export function createUsersService(repo: UsersRepository, redis: FastifyRedis) {
 
       // null — «поле не меняем», поэтому нормализуем только присланное
       const res = buildUpdate<UpdateUserData>({
-        name: data.name ?? null,
         roles: roles ?? null,
-        phone: data.phone ?? null,
-        plan: data.plan ?? null,
-        interests: data.interests ?? null,
-        company: data.company ?? null,
-        bio: data.bio ?? null,
-        city: data.city ?? null,
+        lastName: data.lastName?.trim() ?? null,
+        firstName: data.firstName?.trim() ?? null,
+        middleName: data.middleName?.trim() ?? null,
+        organization: data.organization?.trim() ?? null,
+        phone: data.phone === undefined ? null : normalizePhone(data.phone),
+        city: data.city?.trim() ?? null,
+        website: data.website === undefined ? null : normalizeWebsite(data.website),
       })
 
       const userUpdated = await repo.update(id, res)
@@ -168,7 +179,7 @@ export function createUsersService(repo: UsersRepository, redis: FastifyRedis) {
       // до истечения токена. Выкидываем все его сессии — войдёт заново уже
       // с новыми ролями
       if( rolesChanged ) await revokeUserTokens(redis, id)
-
+      
       return toPublicUser(userUpdated)
     },
 

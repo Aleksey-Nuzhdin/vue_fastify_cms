@@ -9,6 +9,16 @@ import bcrypt from 'bcrypt'
 import { randomUUID, randomInt } from 'crypto' 
 import type { Mailer } from 'src/services/mailer/mailer'
 import type { TemplateData, DataMailer } from 'src/services/mailer/mailer.type'
+import {
+  normalizePhone,
+  normalizeWebsite,
+  EMAIL_REGEX,
+  PASSWORD_REGEX,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_MAX_LENGTH,
+  PHONE_MIN_DIGITS,
+  WEBSITE_REGEX,
+} from '../../common/utils/user.normalize'
 // import { buildUpdate } from '../../common/utils/buildUpdate'
 
 import authConfig from '../../configs/auth.config'
@@ -20,7 +30,12 @@ type changePassword = {userId:string, oldPassword:string, newPassword:string, re
 
 const normalizeEmail = (email?:string) => (email ?? '').trim().toLowerCase()
 
-export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:UsersRepository, mailer:Mailer ) {
+export function createAuthService(
+  jwt:JWT,
+  redis:FastifyRedis,
+  usersRepository:UsersRepository,
+  mailer:Mailer,
+) {
 
   return {
     async forgotPassword(email:string){
@@ -261,10 +276,30 @@ export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:
     },
 
     async registration(user:RegistrationDto){
-      const { password, name, phone, city, interests, company, bio, plan } = user
+      // Приводим к тому же виду, в каком поля уезжают из формы: клиент чистит
+      // телефон до цифр и режет пробелы, но запрос может прийти и мимо формы
       const email = normalizeEmail(user.email)
+      const password = (user.password ?? '').trim()
+      const lastName = (user.lastName ?? '').trim()
+      const firstName = (user.firstName ?? '').trim()
+      const middleName = (user.middleName ?? '').trim()
+      const organization = (user.organization ?? '').trim()
+      const city = (user.city ?? '').trim()
+      const phone = normalizePhone(user.phone)
+      const website = normalizeWebsite(user.website)
 
-      if( !password || !email || !name || !phone) throw validationError('Invalid data')
+      // Обязательные по макету формы: фамилия, имя, телефон, email, город.
+      // Правила — те же, что в валидаторах Registration.vue: там они рисуют
+      // ошибку под полем, здесь закрывают прямой запрос к ручке
+      if( !lastName || !firstName || !city ) throw validationError('Invalid data')
+      if( !EMAIL_REGEX.test(email) ) throw validationError('Invalid email')
+      if( phone.length < PHONE_MIN_DIGITS ) throw validationError('Invalid phone')
+      if(
+        password.length < PASSWORD_MIN_LENGTH ||
+        password.length > PASSWORD_MAX_LENGTH ||
+        !PASSWORD_REGEX.test(password)
+      ) throw validationError('Invalid password')
+      if( website && !WEBSITE_REGEX.test(website) ) throw validationError('Invalid website')
 
       const existing = await usersRepository.findByEmail(email)
       if (existing) throw conflictError('Email already exists')
@@ -272,14 +307,14 @@ export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:
       const hashPassword = await bcrypt.hash(password, 12)
 
       const userCreate:CreateUserData ={
-        city: city ?? '',
-        interests: interests ?? [],
-        company: company ?? '',
-        bio: bio ?? '',
-        plan: plan ?? '',
+        middleName,
+        organization,
+        website,
         //required
-        name,
-        phone: phone,
+        lastName,
+        firstName,
+        phone,
+        city,
         email,
         password: hashPassword,
         roles:['user'],
@@ -289,14 +324,15 @@ export function createAuthService( jwt:JWT, redis:FastifyRedis, usersRepository:
       if( !createdUser ) throw conflictError('User not created')
 
       const dataMailer:DataMailer = { email:userCreate.email, subject:'Registration', text:`Thank you for registration` }
-      const template:TemplateData = { type:'registration' }
-
       // Письмо приветственное, на результат регистрации оно не влияет: юзер уже
       // создан, и валить операцию из-за почты значило бы оставить его без токенов
       // и с 409 на повторную попытку. Причина сбоя записана в лог внутри mailer,
       // клиенту уезжает только признак — по нему показывается предупреждение
+      // (выбор шаблона по состоянию приёма заявок — registerNoApplication —
+      // живёт в applications-модуле и сюда приедет с ним)
       let emailSent = true
       try{
+        const template:TemplateData = { type:'registration' }
         await mailer(dataMailer, template)
       }catch{
         emailSent = false

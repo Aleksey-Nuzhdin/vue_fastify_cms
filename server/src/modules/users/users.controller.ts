@@ -20,6 +20,10 @@ export function createUsersController(service: UsersService) {
       return service.findList(request.query)
     },
 
+    getYears: async () => {
+      return service.getRegistrationYears()
+    },
+
     create: async (request: FastifyRequest<{ Body: CreateUserDto }>, reply: FastifyReply) => {
       const user = await service.create(request.body, request.user)
       return reply.status(201).send(user)

@@ -11,13 +11,13 @@ export type PageData = Page<ProfilePageData>
 export interface InitionalValues {
   _id: string
   roles: UserRole[]
-  name: string
-  email: string
+  lastName: string
+  firstName: string
+  middleName: string
+  organization: string
   phone: string
-  plan: string
-  interests: string[]
-  company: string
-  bio: string
+  email: string
   city: string
+  website: string
 }
 type _guard = JsonGuard<InitionalValues>

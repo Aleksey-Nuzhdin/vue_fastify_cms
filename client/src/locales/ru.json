@@ -5,19 +5,12 @@
     "draft": "Черновик",
     "rejected": "Отклонен"
   },
-  "admin__user-card__plan":{
-    "basic":"Базовый",
-    "pro":"Про",
-    "enterprise":"Корпоративный",
-    "undefined":"Не указан"
-  },
   "validation": {
     "required": "Обязательное поле",
     "invalidValue": "Некорректное значение",
     "minLength": "Минимум {n} символов",
     "maxLength": "Максимум {n} символов",
     "passwordPattern": "Пароль должен состоять из латинских букв, цифр и спецсимволов",
-    "fullName": "Укажите полное ФИО",
     "phoneIncomplete": "Укажите полный номер",
     "consentRequired": "Для регистрации необходимо согласие",
     "email": {
@@ -26,6 +19,9 @@
       "taken": "Email занят",
       "required": "Введите email",
       "invalidShort": "Введите корректный email"
+    },
+    "website": {
+      "invalid": "Укажите адрес сайта, например example.ru"
     }
   },
   "auth": {
@@ -275,8 +271,15 @@
       "namePlaceholder": "Имя",
       "emailPlaceholder": "Email",
       "phonePlaceholder": "Телефон",
-      "planPlaceholder": "Тариф",
-      "planAll": "Все",
+      "organizationPlaceholder": "Организация",
+      "yearPlaceholder": "Год регистрации",
+      "yearFilterAll": "Все годы",
+      "sortPlaceholder": "Порядок",
+      "sort": {
+        "newest": "Сначала новые",
+        "oldest": "Сначала старые"
+      },
+      "notSpecified": "Не указано",
       "empty": "Список пуст",
       "rolesLabel": "Роли",
       "rolesPlaceholder": "Выберите роли",

@@ -3,7 +3,6 @@ import { requireAccess } from './../../common/middlewares/authRole.guard'
 import { createUsersService } from './users.service'
 import { createUsersController } from './users.controller'
 import { createUsersRepository } from './users.repository'
-import { CreateUserDto, GetUsersQuery } from './users.types'
 
 export async function usersRoutes(app: FastifyInstance) {
   const repo = createUsersRepository(app.mongo.db)
@@ -27,5 +26,7 @@ export async function usersRoutes(app: FastifyInstance) {
 
     readerApp.get('/item/:id', controller.getById)
     readerApp.get('/list', controller.getList)
+    // Годы регистрации — опции фильтра в админке (совпадает с book_sib)
+    readerApp.get('/years', controller.getYears)
   })
 }

@@ -25,13 +25,13 @@ export interface RefreshResponse {
 export interface RegistrationDto {
   email: string
   password: string
-  name: string
+  lastName: string
+  firstName: string
+  middleName: string
+  organization: string
   phone: string
-  plan: string
-  interests: string[]
-  company: string
-  bio: string
   city: string
+  website: string
 }
 
 export interface ChangePasswordDto {

@@ -51,14 +51,14 @@ export function useProfile() {
   const saveEdit = async (valueUpdate: Profile.InitionalValues) => {
 
     const editData = buildUpdate<UpdateProfileDto>({
-      name: valueUpdate.name ?? null,
       avatar: null,
+      lastName: valueUpdate.lastName ?? null,
+      firstName: valueUpdate.firstName ?? null,
+      middleName: valueUpdate.middleName ?? null,
+      organization: valueUpdate.organization ?? null,
       phone: valueUpdate.phone ?? null,
       city: valueUpdate.city ?? null,
-      interests: valueUpdate.interests ?? null,
-      company: valueUpdate.company ?? null,
-      bio: valueUpdate.bio ?? null,
-      plan: valueUpdate.plan ?? null
+      website: valueUpdate.website ?? null,
     })
 
     try {

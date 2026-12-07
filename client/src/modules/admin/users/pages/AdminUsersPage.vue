@@ -10,14 +10,34 @@ import type { GetUsersQuery } from './../admin.users.type'
 
 const { t } = useI18n()
 
-const filter = ref<GetUsersQuery>({
+// '' — «все годы»: BaseSelect не умеет пустое значение кроме строки
+type UsersFilter = Omit<GetUsersQuery, 'year'> & { year: number | '' }
+
+const filter = ref<UsersFilter>({
   name: '',
   email: '',
   phone: '',
-  plan: '',
+  organization: '',
+  year: '',
+  sort: 'newest',
 })
 
-const adminUsers = useAdminUsers(filter.value)
+const toQuery = ({ year, ...rest }: UsersFilter): GetUsersQuery => ({
+  ...rest,
+  year: year || undefined,
+})
+
+const adminUsers = useAdminUsers(toQuery(filter.value))
+
+const yearOptions = computed(() => [
+  { value: '', title: t('admin.users.yearFilterAll') },
+  ...(adminUsers.years.data.value ?? []).map(year => ({ value: year, title: String(year) })),
+])
+
+const sortOptions = computed(() => [
+  { value: 'newest', title: t('admin.users.sort.newest') },
+  { value: 'oldest', title: t('admin.users.sort.oldest') },
+])
 const pagination = computed(() => adminUsers.pagination)
 
 const setPage = (val: number) => pagination.value.goToPage(val)
@@ -30,18 +50,10 @@ let updateTimer: null | ReturnType<typeof setTimeout> = null
 watch(filter.value, () => {
   if (updateTimer) clearTimeout(updateTimer)
   updateTimer = setTimeout(() => {
-    adminUsers.setFilters(filter.value)
+    adminUsers.setFilters(toQuery(filter.value))
   }, 300)
 })
 
-// Нейтральные демо-опции тарифа: «Все» + значения select из формы регистрации.
-// Title берутся из общих ключей admin__user-card__plan.* (переиспользование с карточкой).
-const planOptions = computed(() => [
-  { value: '', title: t('admin.users.planAll') },
-  { value: 'basic', title: t('admin__user-card__plan.basic') },
-  { value: 'pro', title: t('admin__user-card__plan.pro') },
-  { value: 'enterprise', title: t('admin__user-card__plan.enterprise') },
-])
 </script>
 <template>
   <div>
@@ -49,10 +61,16 @@ const planOptions = computed(() => [
       <BaseInput :placeholder="$t('admin.users.namePlaceholder')" v-model="filter.name" />
       <BaseInput :placeholder="$t('admin.users.emailPlaceholder')" v-model="filter.email" />
       <BaseInput :placeholder="$t('admin.users.phonePlaceholder')" v-model="filter.phone" />
+      <BaseInput :placeholder="$t('admin.users.organizationPlaceholder')" v-model="filter.organization" />
       <BaseSelect
-        :options="planOptions"
-        v-model="filter.plan"
-        :placeholder="$t('admin.users.planPlaceholder')"
+        :options="yearOptions"
+        v-model="filter.year"
+        :placeholder="$t('admin.users.yearPlaceholder')"
+      />
+      <BaseSelect
+        :options="sortOptions"
+        v-model="filter.sort"
+        :placeholder="$t('admin.users.sortPlaceholder')"
       />
     </div>
     <PaginationItem :pagination="pagination" @go-to-page="(val) => setPage(val)">

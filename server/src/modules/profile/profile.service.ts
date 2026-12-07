@@ -11,8 +11,10 @@ import { fsStorageService } from 'src/services/fsStorage.service'
 import type { MultipartFile } from '@fastify/multipart'
 
 import { buildUpdate } from '../../common/utils/buildUpdate'
+import { normalizePhone, normalizeWebsite } from '../../common/utils/user.normalize'
 import { assertImageSize, assertIsImage } from '../../common/utils/images.utils'
 import { toPublicUser } from '../users/users.service'
+import { IMAGE_MAX_SIDE } from '@shared/constants'
 
 export function createProfileService(repository: UsersRepository) {
   const fsStorage = fsStorageService()
@@ -24,15 +26,15 @@ export function createProfileService(repository: UsersRepository) {
       return {
         _id: user._id.toString(),
         email: user.email,
-        name: user.name,
         avatar: user.avatar,
         roles: user.roles,
+        lastName: user.lastName,
+        firstName: user.firstName,
+        middleName: user.middleName,
+        organization: user.organization,
         phone: user.phone,
         city: user.city,
-        interests: user.interests,
-        company: user.company,
-        bio: user.bio,
-        plan: user.plan,
+        website: user.website,
       }
     },
 
@@ -40,17 +42,20 @@ export function createProfileService(repository: UsersRepository) {
       const user = await repository.findById(userId)
       if( !user ) throw notFoundError('User', userId)
 
-      const { name, avatar, phone, city, interests, company, bio, plan } = data
+      const { avatar, lastName, firstName, middleName, organization, phone, city, website } = data
 
+      // null здесь значит «поле не меняем», поэтому нормализаторы применяются
+      // только к тому, что реально прислали: иначе отсутствующий телефон
+      // превратился бы в пустую строку и затёр сохранённый
       const dataUpdate = buildUpdate<UpdateProfileDto>({
-        name: name ?? null,
         avatar: avatar ?? null,
-        phone:phone ?? null,
-        city:city ?? null,
-        interests:interests ?? null,
-        company:company ?? null,
-        bio:bio ?? null,
-        plan:plan ?? null,
+        lastName: lastName?.trim() ?? null,
+        firstName: firstName?.trim() ?? null,
+        middleName: middleName?.trim() ?? null,
+        organization: organization?.trim() ?? null,
+        phone: phone === undefined ? null : normalizePhone(phone),
+        city: city?.trim() ?? null,
+        website: website === undefined ? null : normalizeWebsite(website),
       })
       const updatedUser = await repository.update(user._id.toString(), dataUpdate)
       if( !updatedUser ) throw conflictError('User not updated')
@@ -69,7 +74,7 @@ export function createProfileService(repository: UsersRepository) {
       await assertImageSize(file)
 
       // Сохранение файла
-      const { folderPath } = await fsStorage.saveFileInFs(file, 'users/avatars')
+      const { folderPath } = await fsStorage.saveFileInFs(file, 'users/avatars', { maxSide: IMAGE_MAX_SIDE })
 
       const deletePath = user.avatar.replace('/upload', '')
       if(deletePath.startsWith('/users/avatars/')){
