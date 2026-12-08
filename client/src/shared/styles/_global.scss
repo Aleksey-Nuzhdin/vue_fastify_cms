@@ -31,31 +31,37 @@
 
 .container{
   width: 100%;
-  max-width: $breakpoint-xl;
+  max-width: $container-width-xxl;
   margin: 0 auto;
-  padding: 0 $spacing-lg;
 
   @include desktop{
-    max-width: $breakpoint-lg;
+    max-width: $container-width-xl;
   }
 
   @include laptop{
-    max-width: $breakpoint-md;
+    max-width: $container-width-lg;
   }
 
   @include tablet{
-    max-width: $breakpoint-sm;
-    max-width: 100%;
+    $padding: 15px;
+
+    min-width: calc($container-width-md + ($padding * 2) );
+    padding: 0 $padding;
+    width: 100%;
+
   }
 
   @include mobile{
-    padding: 0 $spacing-md;
-    max-width: 100%;
+    $padding: 10px;
+
+    min-width: calc($container-width-sm + ($padding * 2) );
+    padding: 0 $padding;
+    width: 100%;
   }
 
   @include mobile-only{
-    padding: 0 $spacing-sm;
-    max-width: 100%;
+    // padding: 0 $spacing-xs;
+    // max-width: 100%;
   }
 }
 
@@ -84,7 +90,8 @@
   color:$color-primary;
   &:hover{
     text-decoration: underline;
-    opacity: .7;
+     color:rgba($color-primary, .7);
+    // opacity: .7;
   }
 }
 
@@ -113,7 +120,6 @@
   background-color: $color-primary;
 }
 
-// подсветка активного пункта меню шапки (AppHeader nav)
 .text-bottom-line{
   position: relative;
   &::after{
@@ -132,5 +138,5 @@
 .hr{
   width: 100%;
   height: 1px;
-  background-color: $color-body-line-gray;
+  background-color: $color-gray-200;
 }

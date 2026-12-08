@@ -1,12 +1,17 @@
 @use 'sass:list';
 
 // Цвета
-$color-primary: #ff8630;
-$color-primary-hover: #ee7621;
-$color-accent: #3b84f9;
-$color-gray: #F1F1F1;
+$color-primary: #D82A28;
+$color-primary-hover: #95261E;
+$color-accent: #E86A38;
+$color-accent-2: #F7AA47;
+$color-gray: #E3EBEF;
+$color-gray-100: #F4F4F5;
+$color-gray-200: #E4E4E7;
+$color-gray-400: #A1A1AA;
+$color-gray-500: #71717A;
 $color-white: #FFF;
-$color-black: #1D1B20;
+$color-black: #201F21;
 
 $color-secondary: #64748b;
 $color-secondary-hover: #8f9bad;
@@ -24,10 +29,12 @@ $color-bg-secondary: #f8fafc;
 $color-text: #1e293b;
 $color-text-gray: #a1a1a1;
 $color-text-secondary: #64748b;
-$color-border: #9eadc0;
+$color-border: #E4E4E7;
 $color-border-readonly: #ebeff5;
 $color-bg-gray-hover: #dbdde0;
 $color-body-line-gray: #E4E4E7;
+
+$color-primary-liner-gradient: linear-gradient(135deg, #95261E 0%, #D82A28 25%, #E86A38 50%, #EF8A40 75%, #F7AA47 100%);
 
 // Маппинг цветов для CSS-переменных (используется в _global.scss)
 $color-map: (
@@ -61,10 +68,9 @@ $spacing-xxl: 64px;
 $section-margin-xl: 164px;
 
 // Радиусы
-$radius-sm: 20px;
+$radius-sm: 12px;
 $radius-md: 24px;
-$radius-lg: 30px;
-// таблетка-шапка (EmptyLayout header): самый крупный радиус каркаса (C-09)
+$radius-lg: 32px;
 $radius-xl: 64px;
 
 // Тени
@@ -74,24 +80,25 @@ $shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
 
 //360 на телефоне
 //711 на планшете
-$container-width-xs: 480px; //100% рстягивается
-$container-width-sm: 620px; //100%
-$container-width-md: 776px;
-$container-width-lg: 1172px;
-$container-width-xl: 1524px;
+$container-width-xs: 300px; //100% рстягивается
+$container-width-sm: 340px; //mobile 100%
+$container-width-md: 680px; //tablet
+$container-width-lg: 960px; //laptop
+$container-width-xl: 1692px; //desktop
+$container-width-xxl: 1692px; //2
 
 
 // Брейкпоинты
 $breakpoint-xs: $container-width-xs + ($spacing-sm * 2);
 $breakpoint-sm: $container-width-sm + ($spacing-md * 2);
-$breakpoint-md: $container-width-md + ($spacing-lg * 2);
-$breakpoint-lg: $container-width-lg + ($spacing-lg * 2);
+$breakpoint-md: $container-width-md + (15px * 2);
+$breakpoint-lg: $container-width-lg + (16px * 2);
 $breakpoint-xl: $container-width-xl + ($spacing-lg * 2);
 
 $col-width-xl: calc(($container-width-xl - ($spacing-lg * 11))/12 );
 $col-width-lg: calc(($container-width-lg - ($spacing-md * 11))/12 );
-$col-width-md: calc(($container-width-md - ($spacing-md * 7))/8 );
-$col-width-sm: calc(($container-width-md - ($spacing-md * 7))/8 );
+$col-width-md: calc(($container-width-md - ($spacing-md * 5))/6 );
+$col-width-sm: calc(( calc(100dvw - 20px) - ($spacing-md * 3))/4 );
 $col-width-xs: calc(($container-width-xs - ($spacing-md * 3))/4 );
 
 // Переходы
@@ -100,8 +107,8 @@ $transition-normal: 300ms;
 
 
 // Шрифты
-$font-text: 'Montserrat', system-ui, sans-serif;
-$font-title: 'Inter', system-ui, sans-serif;
+$font-text: 'Involve', system-ui, sans-serif;
+$font-title: 'Involve', system-ui, sans-serif;
 
 
 // Размер шрифтов
