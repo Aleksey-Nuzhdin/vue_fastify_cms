@@ -107,7 +107,7 @@ export interface PageBuilderSeed {
   sections: Record<string, JsonObject>
 }
 
-// ПРИМЕНОСЕ ИЗ book_sib (C-12): типы сидов редакторских коллекций
+// ПЕРЕНОСЕ ИЗ book_sib (C-12): типы сидов редакторских коллекций
 // (GuestSeed/NewsSeed/EventSeed) здесь намеренно нет — их принесут карточки
 // доменных модулей (C-18 news, P-01 events, P-11 guests) вместе с загрузчиками
 // loadNews/loadEvents/loadGuests и типами документов коллекций.

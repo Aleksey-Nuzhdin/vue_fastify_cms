@@ -245,7 +245,7 @@ export async function loadPageBuilders(dirPath: string): Promise<PageBuilderSeed
   return pages
 }
 
-// ПРИМЕНОСЕ ИЗ book_sib (C-12): загрузчики редакторских коллекций
+// ПЕРЕНОСЕ ИЗ book_sib (C-12): загрузчики редакторских коллекций
 // (loadGuests/loadNews/loadEvents) здесь намеренно нет — их принесут карточки
 // доменных модулей (C-18 news, P-01 events, P-11 guests) вместе с типами
 // GuestSeed/NewsSeed/EventSeed. Здесь же не должно быть и семантики

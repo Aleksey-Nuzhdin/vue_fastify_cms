@@ -6,7 +6,17 @@ const COLLECTIONS: { name: string, indexes?: any[] }[] = [
   { name: 'files', indexes: [{ key: { folderId: 1 } }] },
   { name: 'reports', indexes: [{ key: { userId:1 } }] },
   { name: 'formConfigs', indexes: [{ key: { id: 1, lang: 1 } }] },
-  { name: 'content', indexes: [{ key: { id: 1, lang: 1 } }] },
+  { name: 'content', indexes: [{ key: { id: 1, lang: 1, type: 1, page: 1 } }] },
+  { name: 'pages', indexes: [
+    // Одним индексом закрыты обе уникальности: у документа страницы (type: 'main')
+    // поля sectionId нет, и Mongo считает его null — значит пара (main, page)
+    // может существовать только одна. У секций тот же индекс держит sectionId
+    // уникальным в пределах страницы: синхронизация манифеста ищет секцию именно
+    // этой парой и вторую такую же найти не должна
+    { key: { type: 1, page: 1, sectionId: 1 }, unique: true },
+    // Сборка страницы: секции одной страницы в порядке манифеста
+    { key: { type: 1, page: 1, index: 1 } },
+  ] },
 ]
 
 //Создаём коллекции, прописываем индексы

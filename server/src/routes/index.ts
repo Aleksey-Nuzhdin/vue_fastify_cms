@@ -7,6 +7,7 @@ import { contentRoutes } from '../modules/content/content.routes'
 import { profileRoutes } from '../modules/profile/profile.routes'
 import { uploadRoutes } from '../modules/upload/upload.routes'
 import { reportsRoutes } from '../modules/reports/reports.routes'
+import { pagesRoutes } from '../modules/pages/pages.routes'
 
 export const routes: FastifyPluginAsync = async (app) => {
   app.register(async () => {
@@ -16,6 +17,7 @@ export const routes: FastifyPluginAsync = async (app) => {
     app.register(contentRoutes, { prefix: '/content' }) //data | config
     app.register(profileRoutes, { prefix: '/profile' })
     app.register(reportsRoutes, { prefix: '/reports' })
+    app.register(pagesRoutes, { prefix: '/pages' })
   }, { prefix: '/api' })
   
   app.register(uploadRoutes, { prefix: '/upload' })

@@ -202,7 +202,7 @@ export function createSeedsService(db: Db, options: SeedsServiceOptions) {
 
 export type SeedsService = ReturnType<typeof createSeedsService>
 
-// ПРИМЕНОСЕ ИЗ book_sib (C-12): методы редакторских коллекций
+// ПЕРЕНОСЕ ИЗ book_sib (C-12): методы редакторских коллекций
 // (seedGuests/seedNews/seedEvents и их каталоги data/{guests,news,events})
 // здесь намеренно нет — их принесут карточки доменных модулей (C-18 news,
 // P-01 events, P-11 guests) вместе с типами документов. Семантика тех сидов
