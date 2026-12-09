@@ -1,4 +1,4 @@
-import type { I18nFormConfig } from '../../seeds.types'
+import type { I18nFormConfig } from '../../../seeds.types'
 const initionalValues = {
     title: "",
     isShow: true,

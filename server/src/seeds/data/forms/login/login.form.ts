@@ -1,4 +1,4 @@
-import type { I18nFormConfig } from '../../seeds.types'
+import type { I18nFormConfig } from '../../../seeds.types'
 import type { Login } from '@shared/types/form/pages'
 
 const initionalValues: Login.InitionalValues = {

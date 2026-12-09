@@ -1,4 +1,4 @@
-import type { I18nPageData } from '../../seeds.types'
+import type { I18nPageData } from '../../../seeds.types'
 
 export const data: I18nPageData = {
   ru: {

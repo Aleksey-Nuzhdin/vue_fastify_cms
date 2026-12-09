@@ -1,4 +1,4 @@
-import type { I18nFormConfig } from '../../seeds.types'
+import type { I18nFormConfig } from '../../../seeds.types'
 
 const initionalValues = {
   sections: [] as { value: string; title: string }[]

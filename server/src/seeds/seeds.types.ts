@@ -1,5 +1,7 @@
 export type { FormField, FormConfig, PageData, ContentType } from '@shared/types/form'
 import type { Lang, PageData, ContentType } from '@shared/types/form'
+import type { PageMainData, PageFamily } from '@shared/types'
+import type { JsonObject } from '@shared/types/json.type.shared'
 
 // Строка или объект с переводами. Plain string = одинаково для всех языков.
 export type I18nString = string | Record<Lang, string>
@@ -30,6 +32,11 @@ interface I18nFileFormField extends I18nBaseFormField {
 interface I18nSelectFileFormField extends I18nBaseFormField {
   type: 'select-file'
   options: { disabled?: boolean; required?: boolean; readonly?: boolean }
+}
+
+interface I18nGalleryFormField extends I18nBaseFormField {
+  type: 'gallery'
+  options?: { max?: number; disabled?: boolean; required?: boolean; readonly?: boolean }
 }
 
 interface I18nSelectFormField extends I18nBaseFormField {
@@ -66,6 +73,7 @@ export type I18nFormField =
   | I18nInputFormField
   | I18nFileFormField
   | I18nSelectFileFormField
+  | I18nGalleryFormField
   | I18nSelectFormField
   | I18nMultiSelectFormField
   | I18nCheckboxFormField
@@ -78,9 +86,28 @@ export interface I18nFormConfig<T = unknown> {
   id: string
   name: I18nString
   type: ContentType
+  page?: string
   initionalValues: T
   fields: I18nFormField[]
 }
 
 // PageData seed: карта по языкам
 export type I18nPageData = Record<Lang, PageData>
+
+// Сид страницы-конструктора (коллекция pages). В базе это несколько документов:
+// один 'main' и по одному 'section' на секцию, — но в сиде они лежат вместе,
+// иначе манифест и содержимое разъезжались бы по разным файлам.
+//
+// sections — карта sectionId → данные секции. Ключи обязаны совпадать с
+// манифестом data.sections: расхождение ловит загрузчик.
+export interface PageBuilderSeed {
+  page: string
+  family?: PageFamily    // не задано — 'directions' (загрузчик подставляет дефолт)
+  data: PageMainData
+  sections: Record<string, JsonObject>
+}
+
+// ПРИМЕНОСЕ ИЗ book_sib (C-12): типы сидов редакторских коллекций
+// (GuestSeed/NewsSeed/EventSeed) здесь намеренно нет — их принесут карточки
+// доменных модулей (C-18 news, P-01 events, P-11 guests) вместе с загрузчиками
+// loadNews/loadEvents/loadGuests и типами документов коллекций.

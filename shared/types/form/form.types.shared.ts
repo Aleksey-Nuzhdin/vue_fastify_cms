@@ -161,6 +161,8 @@ export interface FormConfig<T = unknown> {
   lang?: Lang
   name: string
   type: ContentType
+  page?: string     // к какой странице относится конфиг — дублирует PageData.page,
+                    // чтобы админка группировала список секций без второго запроса
   initionalValues:T,
   fields: FormField[]
 }
