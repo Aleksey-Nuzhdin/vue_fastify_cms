@@ -1,5 +1,5 @@
 import path from 'path'
-import { FastifyPluginAsync } from 'fastify'
+import { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify'
 import { usersRoutes } from '../modules/users/users.routes'
 import { authRoutes } from '../modules/auth/auth.routes'
 import { storageRouter } from '../modules/storage/storage.routes'
@@ -8,6 +8,7 @@ import { profileRoutes } from '../modules/profile/profile.routes'
 import { uploadRoutes } from '../modules/upload/upload.routes'
 import { reportsRoutes } from '../modules/reports/reports.routes'
 import { pagesRoutes } from '../modules/pages/pages.routes'
+import { createSpaHtmlService } from '../services/spaHtml.service'
 
 export const routes: FastifyPluginAsync = async (app) => {
   app.register(async () => {
@@ -24,9 +25,26 @@ export const routes: FastifyPluginAsync = async (app) => {
 
   app.get('/health', async () => ({ status: 'ok' }))
 
-  app.setNotFoundHandler((request, reply) => {
+  const spaHtml = createSpaHtmlService()
+
+  // index.html отдаётся не файлом, а строкой: в неё подставляются og-теги
+  // страницы, иначе превью ссылки в мессенджерах будет пустым
+  const sendSpa = async (request: FastifyRequest, reply: FastifyReply) => {
+    const html = await spaHtml.render(request)
+    if (html) return reply.type('text/html; charset=utf-8').send(html)
+
+    return reply.sendFile('index.html', path.join(process.cwd(), 'public'))
+  }
+
+  // Корень перехватываем явно: до setNotFoundHandler он не доходит — на «/»
+  // отвечает wildcard-роут @fastify/static, отдавая index.html как файл.
+  // Точный роут в дереве маршрутов приоритетнее wildcard, так что перебивает
+  // его именно здесь, не трогая раздачу остальной статики
+  app.get('/', sendSpa)
+
+  app.setNotFoundHandler(async (request, reply) => {
     if (request.method === 'GET' && !request.url.startsWith('/api/') && !request.url.startsWith('/upload/')) {
-      return reply.sendFile('index.html', path.join(process.cwd(), 'public'))
+      return sendSpa(request, reply)
     }
     return reply.code(404).send({
       success: false,
