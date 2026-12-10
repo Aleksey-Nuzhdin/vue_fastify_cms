@@ -51,6 +51,7 @@ export type CommitteeMember = {
   name: CommitteeMemberName
   description: string
   image: string
+  link?: string // есть только у блока block-committee
 }
 
 export type CommitteePageData = {
@@ -61,3 +62,9 @@ export type CommitteePageData = {
 }
 
 export type CommitteeData = PageData<CommitteePageData>
+
+export type AchievementItem = {
+  value: string
+  label: string
+  theme: 'default' | 'primary'
+}

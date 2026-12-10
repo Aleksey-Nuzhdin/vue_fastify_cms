@@ -11,6 +11,17 @@ export const routes: RouteRecordRaw[] = [
     meta: { guest: true, layout: 'default', title: 'router.home' },
   },
   {
+    // :id — slug страницы в коллекции pages (задаёт редактор в админке
+    // конструктора). Реестра направлений нет: неизвестный slug отдаёт пустой
+    // список секций, и страница показывает 404
+    path: '/directions/:id',
+    name: 'direction',
+    component: () => import('@/modules/page-builder/pages/BuilderPage.vue'),
+    // variant — семейство страниц конструктора, из него BuilderPage берёт список
+    // разрешённых типов блоков (modules/page-builder/variants)
+    meta: { guest: true, layout: 'default', title: 'router.directions', variant: 'directions' },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/modules/auth/pages/LoginPage.vue'),

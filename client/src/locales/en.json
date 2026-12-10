@@ -109,6 +109,7 @@
     "loadError": "Loading error",
     "sectionTitle": "Title",
     "goToSite": "Go to website",
+    "showMore": "Show more",
     "expand": "Expand",
     "share": {
       "title": "Share",
@@ -180,7 +181,8 @@
     "sectionTitle": "Title",
     "archive": "Archive",
     "register": "Registration",
-    "program_to_pdf":"Program in PDF"
+    "program_to_pdf":"Program in PDF",
+    "more": "Learn more"
   },
   "fileSelect": {
     "inputPlaceholder": "Enter a link or select a file",
@@ -348,7 +350,8 @@
   },
   "router": {
     "home": "Home",
-    "register": "Registration"
+    "register": "Registration",
+    "directions": "Festival"
   },
   "errors": {
     "UNAUTHORIZED": "Session expired, please sign in again",

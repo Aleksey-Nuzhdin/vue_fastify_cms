@@ -109,6 +109,7 @@
     "loadError": "Ошибка загрузки",
     "sectionTitle": "Заголовок",
     "goToSite": "Перейти на сайт",
+    "showMore": "Показать ещё",
     "expand": "Развернуть",
     "share": {
       "title": "Поделиться",
@@ -180,7 +181,8 @@
     "sectionTitle": "Заголовок",
     "archive": "Архив",
     "register": "Регистрация",
-    "program_to_pdf":"Программа в PDF"
+    "program_to_pdf":"Программа в PDF",
+    "more": "Подробнее"
   },
   "fileSelect": {
     "inputPlaceholder": "Введите ссылку или выберите файл",
@@ -348,7 +350,8 @@
   },
   "router": {
     "home": "Главная",
-    "register": "Регистрация"
+    "register": "Регистрация",
+    "directions": "Фестиваль"
   },
   "errors": {
     "UNAUTHORIZED": "Сессия истекла, войдите снова",

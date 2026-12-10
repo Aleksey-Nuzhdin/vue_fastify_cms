@@ -2,6 +2,7 @@
 // Run `node shared/scripts/gen-page-types.mjs` after adding/renaming a *.types.shared.ts file
 // (or run it with --watch). Each module is re-exported as a namespace.
 
+export * as Directions from './directions.pageData.types.shared'
 export * as Footer from './footer.pageData.types.shared'
 export * as Header from './header.pageData.types.shared'
 export * as Home from './home.pageData.types.shared'

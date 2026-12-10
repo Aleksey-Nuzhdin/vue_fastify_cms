@@ -1,6 +1,7 @@
 import 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import type { AccessRule } from '@shared/constants'
+import type { PageVariant } from '@/modules/page-builder/variants'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -17,5 +18,8 @@ declare module 'vue-router' {
     roleRedirect?: RouteLocationRaw
     title?: string
     theme?: 'primary' | 'accent'
+    // Семейство страниц конструктора. Только у роутов на BuilderPage: задаёт,
+    // какие типы блоков на них разрешены (modules/page-builder/variants)
+    variant?: PageVariant
   }
 }
