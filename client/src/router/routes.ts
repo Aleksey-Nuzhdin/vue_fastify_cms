@@ -111,6 +111,19 @@ export const routes: RouteRecordRaw[] = [
       component: () => import('@/modules/admin/pages-data/pages/AdminPagesDataPage.vue'),
       meta: { title: 'nav.pagesData', access: 'pagesData:write', roleRedirect: { name: 'admin' } },
     },{
+      // Конструктор страниц (коллекция pages): манифест секций + содержимое
+      // блоков; меню и роут открывает один ключ
+      path: '/admin/pages',
+      name: 'admin-pages',
+      component: () => import('@/modules/admin/pages/pages/AdminPagesPage.vue'),
+      meta: { title: 'nav.pages', access: 'pages:panel', roleRedirect: { name: 'admin' } },
+    },{
+      // Справочники (type: 'content'): списки для селектов и фильтров
+      path: '/admin/lists',
+      name: 'admin-lists',
+      component: () => import('@/modules/admin/lists/pages/AdminListsPage.vue'),
+      meta: { title: 'nav.lists', access: 'lists:panel', roleRedirect: { name: 'admin' } },
+    },{
       path: '/admin/files',
       name: 'admin-files',
       component: () => import('@/modules/admin/files/pages/AdminFilesPage.vue'),
@@ -125,7 +138,8 @@ export const routes: RouteRecordRaw[] = [
       path: '/admin/users',
       name: 'admin-users',
       component: () => import('@/modules/admin/users/pages/AdminUsersPage.vue'),
-      meta: { title: 'nav.users', access: 'users:panel', roleRedirect: { name: 'admin' } },
+      // users:read — ключ меню; список грузится reader-роутом, запись режет сервер
+      meta: { title: 'nav.users', access: 'users:read', roleRedirect: { name: 'admin' } },
     }]
   },
   {

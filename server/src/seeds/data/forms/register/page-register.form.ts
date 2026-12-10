@@ -11,8 +11,7 @@ const initionalValues = {
 export const pageRegisterFormConfig: I18nFormConfig<typeof initionalValues> = {
   id: "page-register",
   type: "page",
-  // page: "register" — поле конфига форм для группировки секций в админке
-  // (приедет с C-12 вместе с расширением I18nFormConfig/FormConfig)
+  page: "register",
   name: { ru: "Страница регистрации", en: "Registration page" },
   fields: [
     {

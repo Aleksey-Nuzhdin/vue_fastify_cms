@@ -264,11 +264,41 @@
     },
     "pagesData": {
       "pagesTitle": "Pages",
-      "dataTitle": "Date",
+      "dataTitle": "Reference lists",
       "selectPagePlaceholder": "Select a page from the list",
       "saving": "Saving...",
       "saveSuccess": "Data saved successfully",
-      "saveError": "Failed to save data"
+      "saveError": "Failed to save data",
+      "groups": {
+        "general": "General",
+        "home": "Home",
+        "lists": "Reference lists",
+        "login": "Login",
+        "register": "Registration"
+      }
+    },
+    "pages": {
+      "title": "Pages",
+      "createTitle": "New page",
+      "selectPlaceholder": "Select a page from the list or create a new one",
+      "draft": "draft",
+      "openPage": "Open the page",
+      "familyDirections": "Directions",
+      "noSections": "No sections yet",
+      "sectionsHint": "Add a section to the list and save the page — it will then appear in the menu on the left, ready to be filled in.",
+      "unusedTitle": "Unused sections",
+      "unusedHint": "Sections removed from the list. Their content is kept: bring a section back with the same key and its data comes back with it.",
+      "deleteTitle": "Delete the page",
+      "deleteText": "The page will be deleted together with all its sections, unused ones included.",
+      "deleteSectionTitle": "Delete the section",
+      "deleteSectionText": "The section content will be deleted permanently.",
+      "typeChangeTitle": "Block type changed",
+      "typeChangeText": "These sections got a different block type: {sections}. Their content will be cleared — the previous data belongs to another form.",
+      "saveSuccess": "Saved",
+      "saveError": "Could not save",
+      "deleteSuccess": "Deleted",
+      "deleteError": "Could not delete",
+      "slugTaken": "This address is already taken by another page"
     },
     "users": {
       "namePlaceholder": "Name",
@@ -332,6 +362,8 @@
     "reports": "Reports",
     "admin": "Admin",
     "pagesData": "Pages data",
+    "pages": "Page builder",
+    "lists": "Reference lists",
     "files": "Files",
     "users": "Users",
     "login": "Log in",
