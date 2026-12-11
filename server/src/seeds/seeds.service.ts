@@ -2,8 +2,9 @@ import { Db } from 'mongodb'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import type { FormConfig, PageData } from '@shared/types/form'
+import type { NewsDocument } from '../modules/news/news.types'
 import type { I18nFormConfig, I18nPageData } from './seeds.types'
-import { loadFormConfigs, loadPageData, loadPageBuilders } from './seeds.loader'
+import { loadFormConfigs, loadPageData, loadNews, loadPageBuilders } from './seeds.loader'
 import { expandFormConfig, expandPageData } from './seeds.expander'
 
 // ES modules замена для __dirname
@@ -29,6 +30,8 @@ function isI18nPageData(data: unknown): data is I18nPageData {
 export function createSeedsService(db: Db, options: SeedsServiceOptions) {
   const formsCollection = db.collection<FormConfig>('formConfigs')
   const pagesCollection = db.collection<PageData>('content')
+  // Новости — редакторская коллекция: собственная, а не content
+  const newsCollection = db.collection<NewsDocument>('news')
   // Без дженерика намеренно: в коллекции два вида документов разной формы,
   // и сиду проще писать их как есть, чем разводить два типизированных хендла
   const pagesBuilderCollection = db.collection('pages')
@@ -39,6 +42,8 @@ export function createSeedsService(db: Db, options: SeedsServiceOptions) {
   // Одна коллекция content, два каталога сидов
   const pagesDir = join(__dirname, 'data/pages')
   const contentDir = join(__dirname, 'data/content')
+  // Новости — собственная коллекция, а не content, поэтому и каталог свой
+  const newsDir = join(__dirname, 'data/news')
   // Страницы-конструкторы: манифест и секции одного файла едут в коллекцию pages.
   // Каталога в ядре может не быть (демо-страницы — продуктовые сиды, P-08/P-11):
   // загрузчик переживает отсутствие каталога штатно, seedPages тогда пуст
@@ -190,21 +195,56 @@ export function createSeedsService(db: Db, options: SeedsServiceOptions) {
       console.log(`[seeds] Pages: ${inserted} inserted, ${updated} updated, ${skipped} skipped`)
     },
 
+    // Новости — редакторские данные, а не структура сайта, поэтому семантика
+    // НЕ та, что у seedPages, а та же, что у остальных редакторских коллекций:
+    // сид целиком под флагом UPDATE_PAGES_DATA.
+    //
+    //   UPDATE_PAGES_DATA=false — не делает ничего, к коллекции не прикасается
+    //   UPDATE_PAGES_DATA=true  — коллекция очищается и пересобирается целиком,
+    //     состояние базы = содержимое файла сида. Новости, заведённые в админке,
+    //     тоже удаляются — на проде с живыми данными флаг должен быть false
+    //
+    // Точечное обновление по id тут не годится: убрал новость из файла — она всё
+    // равно осталась бы в базе, то есть данные дополнялись бы, а не замещались
+    async seedNews(): Promise<void> {
+      if (!options.updatePages) return
+
+      const news = await loadNews(newsDir)
+      if (!news.length) {
+        console.log('[seeds] News: no seed data')
+        return
+      }
+
+      // Файл читаем до удаления: пустой или сломанный сид не должен
+      // оставить коллекцию пустой
+      const { deletedCount } = await newsCollection.deleteMany({})
+
+      const now = Date.now()
+      const documents: NewsDocument[] = news.map(item => ({
+        ...item,
+        createdAt: now,
+        updatedAt: now,
+      }))
+
+      await newsCollection.insertMany(documents)
+
+      console.log(`[seeds] News: ${documents.length} inserted, ${deletedCount} deleted`)
+    },
+
     // Запуск всех сидов
     async runAll(): Promise<void> {
       await this.migrateExistingDocuments()
       await this.seedFormConfigs()
       await this.seedContent()
       await this.seedPages()
+      await this.seedNews()
     }
   }
 }
 
 export type SeedsService = ReturnType<typeof createSeedsService>
 
-// ПЕРЕНОСЕ ИЗ book_sib (C-12): методы редакторских коллекций
-// (seedGuests/seedNews/seedEvents и их каталоги data/{guests,news,events})
-// здесь намеренно нет — их принесут карточки доменных модулей (C-18 news,
-// P-01 events, P-11 guests) вместе с типами документов. Семантика тех сидов
-// иная: полное пересевание под флагом UPDATE_PAGES_DATA (deleteMany +
-// insertMany), файл читается до удаления.
+// Методы сидов остальных редакторских коллекций (seedGuests/seedEvents и их
+// каталоги data/{guests,events}) принесут доменные карточки каскада 2
+// (P-01/P-11) вместе с типами документов. Семантика редакторских сидов —
+// полная пересевка под флагом (как seedNews выше), не точечная, как у seedPages.

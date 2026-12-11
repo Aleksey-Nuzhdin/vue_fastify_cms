@@ -6,6 +6,8 @@ import type { FastifyRequest } from 'fastify'
 import { DEFAULT_LANG } from '@shared/types/form'
 import type { Lang } from '@shared/types/form'
 
+import type { NewsService } from '../modules/news/news.service'
+
 // Отдача index.html с подставленными og-метатегами.
 //
 // Зачем: превью ссылки в Telegram, VK и MAX рисуют серверные краулеры —
@@ -59,12 +61,23 @@ interface MetaEntry {
 
 // Статические страницы. Правится здесь: в CMS для них секции нет, а
 // заголовки из вёрстки капсом в превью не годятся.
-// Ключ — путь без хвостового слэша. Ядро несёт только корень; продуктовые
-// пути (/news, /guests и т.п.) добавят карточки вместе с самими страницами.
+// Ключ — путь без хвостового слэша. Ядро несёт корень и '/news' (модуль news,
+// C-18); карточку /news/:id обслуживает резолвер ниже, продуктовые пути
+// (/guests и т.п.) добавят карточки вместе с самими страницами.
 const STATIC_META: Record<string, Record<Lang, MetaEntry>> = {
   '/': {
     ru: { description: DEFAULT_DESCRIPTION },
     en: { description: 'CMS on Vue + Fastify' },
+  },
+  '/news': {
+    ru: {
+      title: 'Новости',
+      description: 'Новости сайта: анонсы, обновления и публикации.',
+    },
+    en: {
+      title: 'News',
+      description: 'Site news: announcements, updates and publications.',
+    },
   },
 }
 
@@ -87,8 +100,8 @@ const escapeHtml = (value: string): string =>
     .replace(/"/g, '&quot;')
 
 // Тексты из визуального редактора (quill) приезжают с тегами — их надо снять.
-// Потребитель приедет с динамическими резолверами (C-18/P-01): например,
-// биография персоны, тогда как description новости — уже чистый текст.
+// Потребитель приедет с карточками персон (P-01): биография приезжает из quill,
+// тогда как description новости — уже чистый текст.
 // Теги меняются на пробел (иначе слипнутся соседние абзацы), поэтому следом
 // убираем пробел, повисший перед знаком препинания
 const stripHtml = (value: string): string =>
@@ -139,15 +152,24 @@ function resolveOrigin(request: FastifyRequest): string {
   return `${protocol}://${request.headers.host ?? 'localhost'}`
 }
 
-export function createSpaHtmlService() {
+export function createSpaHtmlService(newsService: NewsService) {
   // Страницы, собирающие мету из БД. Первое совпадение выигрывает; резолвер
-  // получает публичный id из пути. Бросил (скрыт, не найден) — отдадим теги
-  // сайта: 404 всё равно рисует клиент.
+  // получает публичный id из пути. Бросил (скрыт, не наступил, не найден) —
+  // отдадим теги сайта: 404 всё равно рисует клиент.
   //
-  // В ядре резолверов пока нет — модулей-источников (news, гости) не завезено.
-  // Точка расширения — сюда (news вернётся с C-18, гости — с P-01):
-  //   [/^\/news\/([^/]+)$/, async (id, lang) => ({ ... })]
-  const dynamicMeta: [RegExp, (id: string, lang: Lang) => Promise<MetaEntry>][] = []
+  // Резолвер /news/:id — первая запись точки расширения из C-17; карточки
+  // остальных редакторских коллекций (гости — P-01) добавляются по её образцу
+  const dynamicMeta: [RegExp, (id: string, lang: Lang) => Promise<MetaEntry>][] = [
+    [/^\/news\/([^/]+)$/, async (id, lang) => {
+      const news = await newsService.findPublicById(id, lang)
+      return {
+        title: news.title,
+        description: news.description,
+        image: news.images[0]?.image,
+        type: 'article',
+      }
+    }],
+  ]
 
   // index.html за время жизни процесса не меняется — читаем один раз
   let template: string | null = null

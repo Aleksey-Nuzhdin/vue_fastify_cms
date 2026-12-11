@@ -1,6 +1,6 @@
 export type { FormField, FormConfig, PageData, ContentType } from '@shared/types/form'
 import type { Lang, PageData, ContentType } from '@shared/types/form'
-import type { PageMainData, PageFamily } from '@shared/types'
+import type { PageMainData, PageFamily, NewsBase } from '@shared/types'
 import type { JsonObject } from '@shared/types/json.type.shared'
 
 // Строка или объект с переводами. Plain string = одинаково для всех языков.
@@ -107,7 +107,12 @@ export interface PageBuilderSeed {
   sections: Record<string, JsonObject>
 }
 
-// ПЕРЕНОСЕ ИЗ book_sib (C-12): типы сидов редакторских коллекций
-// (GuestSeed/NewsSeed/EventSeed) здесь намеренно нет — их принесут карточки
-// доменных модулей (C-18 news, P-01 events, P-11 guests) вместе с загрузчиками
-// loadNews/loadEvents/loadGuests и типами документов коллекций.
+// Сид новости — документ коллекции news без служебных полей: _id назначает
+// Mongo, createdAt/updatedAt — seedNews. Языки лежат внутри полей ({ ru, en }),
+// языкового экспандера ему не нужно. id обязателен: сид пишет в коллекцию
+// напрямую, resolveNewsId() из сервиса в обход API не работает
+export type NewsSeed = Omit<NewsBase, '_id'>
+
+// Типы сидов остальных редакторских коллекций (GuestSeed/EventSeed) принесут
+// доменные карточки каскада 2 (P-01/P-11) вместе с их загрузчиками
+// loadGuests/loadEvents и типами документов коллекций.

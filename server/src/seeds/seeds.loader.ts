@@ -2,7 +2,7 @@ import { readdir } from 'fs/promises'
 import { join } from 'path'
 import type { FormConfig, PageData } from '@shared/types/form'
 import { isPageFamily } from '@shared/types'
-import type { I18nFormConfig, I18nPageData, PageBuilderSeed } from './seeds.types'
+import type { I18nFormConfig, I18nPageData, PageBuilderSeed, NewsSeed } from './seeds.types'
 
 // ===== Type Guards =====
 
@@ -245,9 +245,55 @@ export async function loadPageBuilders(dirPath: string): Promise<PageBuilderSeed
   return pages
 }
 
-// ПЕРЕНОСЕ ИЗ book_sib (C-12): загрузчики редакторских коллекций
-// (loadGuests/loadNews/loadEvents) здесь намеренно нет — их принесут карточки
-// доменных модулей (C-18 news, P-01 events, P-11 guests) вместе с типами
-// GuestSeed/NewsSeed/EventSeed. Здесь же не должно быть и семантики
-// «семейных» запретов блоков (ARCHIVE_FORBIDDEN): семейство 'archive' в ядро
-// не переносилось (PAGE_FAMILIES = ['directions']).
+// Новости — редакторская коллекция, не content: свой каталог data/news и
+// суффикс .news.ts/.js (конвенция C-12: прод-лоадер ищет файлы по суффиксу,
+// как и .form.js из C-15). Файл экспортирует массив документов
+
+// Элемент массива — готовый документ: id обязателен, потому что
+// resolveNewsId() из сервиса сюда не подключён — сид пишет в коллекцию напрямую
+function isNewsSeed(data: unknown): data is NewsSeed {
+  if (typeof data !== 'object' || data === null) return false
+  const obj = data as Record<string, unknown>
+  return (
+    typeof obj.id === 'string' && obj.id.length > 0 &&
+    typeof obj.title === 'object' && obj.title !== null && 'ru' in (obj.title as object)
+  )
+}
+
+export async function loadNews(dirPath: string): Promise<NewsSeed[]> {
+  const files = await collectSeedFiles(dirPath, isProd ? '.news.js' : '.news.ts')
+
+  const news: NewsSeed[] = []
+  const seenIds = new Map<string, string>()
+
+  for (const file of files) {
+    const filePath = join(dirPath, file)
+    const module = await import(filePath)
+
+    const exportedValue = module.default ?? Object.values(module)[0]
+
+    if (!Array.isArray(exportedValue)) {
+      console.warn(`[seeds] Invalid news seed in ${file}: expected an array, skipping`)
+      continue
+    }
+
+    const valid = exportedValue.filter(isNewsSeed)
+    if (valid.length !== exportedValue.length) {
+      console.warn(`[seeds] ${file}: ${exportedValue.length - valid.length} news item(s) without id or title.ru, skipping them`)
+    }
+
+    // Новости лежат в файле массивом — дубль возможен и внутри файла
+    for (const item of valid) {
+      checkDuplicateId(item.id, file, seenIds)
+    }
+
+    news.push(...valid)
+  }
+
+  return news
+}
+
+// Загрузчики остальных редакторских коллекций (loadGuests/loadEvents) принесут
+// доменные карточки каскада 2 (P-01/P-11) вместе с типами GuestSeed/EventSeed.
+// Здесь же не должно быть и семантики «семейных» запретов блоков
+// (ARCHIVE_FORBIDDEN): семейство 'archive' приедет с карточкой C-24.

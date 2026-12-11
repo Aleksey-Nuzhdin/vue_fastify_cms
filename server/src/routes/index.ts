@@ -8,6 +8,9 @@ import { profileRoutes } from '../modules/profile/profile.routes'
 import { uploadRoutes } from '../modules/upload/upload.routes'
 import { reportsRoutes } from '../modules/reports/reports.routes'
 import { pagesRoutes } from '../modules/pages/pages.routes'
+import { newsRoutes } from '../modules/news/news.routes'
+import { createNewsRepository } from '../modules/news/news.repository'
+import { createNewsService } from '../modules/news/news.service'
 import { createSpaHtmlService } from '../services/spaHtml.service'
 
 export const routes: FastifyPluginAsync = async (app) => {
@@ -19,13 +22,17 @@ export const routes: FastifyPluginAsync = async (app) => {
     app.register(profileRoutes, { prefix: '/profile' })
     app.register(reportsRoutes, { prefix: '/reports' })
     app.register(pagesRoutes, { prefix: '/pages' })
+    app.register(newsRoutes, { prefix: '/news' })
   }, { prefix: '/api' })
   
   app.register(uploadRoutes, { prefix: '/upload' })
 
   app.get('/health', async () => ({ status: 'ok' }))
 
-  const spaHtml = createSpaHtmlService()
+  // Сервис новостей нужен spaHtml (og-резолвер /news/:id). newsRoutes собирает
+  // свой экземпляр — сервисы стейтлес, дубликат безвреден
+  const newsService = createNewsService(createNewsRepository(app.mongo.db))
+  const spaHtml = createSpaHtmlService(newsService)
 
   // index.html отдаётся не файлом, а строкой: в неё подставляются og-теги
   // страницы, иначе превью ссылки в мессенджерах будет пустым
