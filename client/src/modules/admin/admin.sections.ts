@@ -18,6 +18,7 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { name: 'admin-pages-data', path: '/admin/pages-data', titleKey: 'nav.pagesData', access: 'pagesData:write' },
   { name: 'admin-pages', path: '/admin/pages', titleKey: 'nav.pages', access: 'pages:panel' },
   { name: 'admin-lists', path: '/admin/lists', titleKey: 'nav.lists', access: 'lists:panel' },
+  { name: 'admin-news', path: '/admin/news', titleKey: 'nav.news', access: 'news:write' },
   { name: 'admin-files', path: '/admin/files', titleKey: 'nav.files', access: 'storage:read' },
   { name: 'admin-reports', path: '/admin/reports', titleKey: 'nav.reports', access: 'reports:panel' },
   // users:read, а не users:panel: раздел грузит список reader-роутом

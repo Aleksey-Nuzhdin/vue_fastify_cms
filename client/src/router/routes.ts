@@ -22,6 +22,19 @@ export const routes: RouteRecordRaw[] = [
     meta: { guest: true, layout: 'default', title: 'router.directions', variant: 'directions' },
   },
   {
+    path: '/news',
+    name: 'news',
+    component: () => import('@/modules/news/pages/NewsPage.vue'),
+    meta: { guest: true, layout: 'default', title: 'router.news' },
+  },
+  {
+    // :id — публичный человекочитаемый ключ новости, не ObjectId
+    path: '/news/:id',
+    name: 'news-item',
+    component: () => import('@/modules/news/pages/NewsItemPage.vue'),
+    meta: { guest: true, layout: 'default', title: 'router.news' },
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('@/modules/auth/pages/LoginPage.vue'),
@@ -123,6 +136,11 @@ export const routes: RouteRecordRaw[] = [
       name: 'admin-lists',
       component: () => import('@/modules/admin/lists/pages/AdminListsPage.vue'),
       meta: { title: 'nav.lists', access: 'lists:panel', roleRedirect: { name: 'admin' } },
+    },{
+      path: '/admin/news',
+      name: 'admin-news',
+      component: () => import('@/modules/admin/news/pages/AdminNewsPage.vue'),
+      meta: { title: 'nav.news', access: 'news:write', roleRedirect: { name: 'admin' } },
     },{
       path: '/admin/files',
       name: 'admin-files',

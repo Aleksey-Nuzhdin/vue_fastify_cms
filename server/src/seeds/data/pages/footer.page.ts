@@ -17,6 +17,7 @@ export const data: I18nPageData = {
           { url: "/", title: "Главная", blank: false },
           { url: "#home-program", title: "Программа", blank: false },
           { url: "#committee", title: "Комитет", blank: false },
+          { url: "/news", title: "Новости", blank: false },
         ]
       },
       festival: {
@@ -55,6 +56,7 @@ export const data: I18nPageData = {
           { url: "/", title: "Home", blank: false },
           { url: "#home-program", title: "Program", blank: false },
           { url: "#committee", title: "Committee", blank: false },
+          { url: "/news", title: "News", blank: false },
         ]
       },
       festival: {

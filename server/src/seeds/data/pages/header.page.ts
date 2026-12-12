@@ -13,6 +13,7 @@ export const data: I18nPageData = {
         { link: "#home-baner", title: "банер" },
         { link: "#home-program", title: "программа" },
         { link: "#committee", title: "Комитет" },
+        { link: "/news", title: "Новости" },
       ]
     }
   },
@@ -27,6 +28,7 @@ export const data: I18nPageData = {
         { link: "#home-baner", title: "Baner" },
         { link: "#section", title: "Sections" },
         { link: "#committee", title: "Committee" },
+        { link: "/news", title: "News" },
       ]
     }
   }
