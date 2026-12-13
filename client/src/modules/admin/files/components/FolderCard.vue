@@ -37,11 +37,11 @@ const heandleDelete = async () => {
   <div class="folder-card" @click="emit('click', props.folder._id)">
     <div class="folder-card__buttons-control">
       <BaseButton name="edit" color="secondary" icon="edit" radius="sm" size="sm"
-        width="30" height="30"
+        width="30" height="30" v-can="'storage:write'"
         @click.stop="() => { editName = props.folder.name; modalEdit.openModal() }"
       />
       <BaseButton name="trash" color="error" icon="trash" radius="sm" size="sm"
-        width="30" height="30"
+        width="30" height="30" v-can="'storage:write'"
         @click.stop="modalDelete.openModal"
       />
     </div>

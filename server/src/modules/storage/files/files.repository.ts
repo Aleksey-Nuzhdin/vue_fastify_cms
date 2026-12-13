@@ -34,8 +34,11 @@ export function createFilesRepository(db: Db) {
       )
       return collection.findOne({ _id })
     },
+    // Ревёрснутый порядок: новые файлы сверху
     getListByFolderId: (folderId: string) => {
-      return collection.find({ folderId: toObjectId(folderId, 'Folder id') }).toArray()
+      return collection.find({ folderId: toObjectId(folderId, 'Folder id') })
+        .sort({ createdAt: -1 })
+        .toArray()
     },
     getListFilesNameByFolderId: (folderId: string) =>{
       return collection.distinct('name',{ folderId: toObjectId(folderId, 'Folder id') })

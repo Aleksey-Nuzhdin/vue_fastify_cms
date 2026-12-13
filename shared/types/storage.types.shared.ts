@@ -6,6 +6,7 @@ export interface FileBase<FolderId = string> {
   folderId: FolderId
   info: string
   fullPath: string
+  createdAt: number
 }
 
 export interface CreateFileDto<FolderId = string> {
@@ -24,7 +25,8 @@ export interface UpdateFileDto<FolderId = string> {
 export interface FolderBase<ParentId = string> {
   _id: ParentId,
   parentId: ParentId,
-  name: string
+  name: string,
+  createdAt: number
 }
 export interface CreateFolderDto<ParentId = string> {
   parentId: ParentId

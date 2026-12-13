@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import BaseModal from '@/shared/components/Modal/BaseModal.vue'
 import { useModal } from '@/shared/components/Modal/composables/useModal'
 import { useStorageNavigation } from './useStorageNavigation'
+import { useStorageListControls } from '@/modules/admin/files/composables/useStorageListControls'
 import { useFileType } from '@/modules/admin/files/components/FileCard/useFileType'
 import type { FileBase } from '@/modules/admin/files/admin.files.type'
 
@@ -31,6 +32,15 @@ const {
 } = useStorageNavigation()
 
 const selectedFile = ref<FileBase | null>(null)
+
+const {
+  sortType,
+  searchQuery,
+  visibleFolders,
+  visibleFiles,
+  toggleSort,
+  isSortFlipped,
+} = useStorageListControls(files.data, folders.data)
 
 function selectFile(file: FileBase) {
   selectedFile.value = file
@@ -82,6 +92,35 @@ defineExpose({
           </span>
         </div>
       </div>
+      <div class="select-file-modal__toolbar">
+        <div class="select-file-modal__sort">
+          <button class="select-file-modal__sort-item" type="button" @click="toggleSort('date')">
+            <span class="select-file-modal__sort-item-title"
+              :class="{ active: sortType === 'date' }"
+            >
+              {{ $t('common.sortDate') }}
+            </span>
+            <BaseIcon name="arrow-long-up" class="select-file-modal__sort-icon" size="16"
+              :class="{ flipped: isSortFlipped('date') }"
+              :color="sortType === 'date' ? 'primary' : 'gray'"
+            />
+          </button>
+          <button class="select-file-modal__sort-item" type="button" @click="toggleSort('name')">
+            <span class="select-file-modal__sort-item-title"
+              :class="{ active: sortType === 'name' }"
+            >
+              {{ $t('common.sortName') }}
+            </span>
+            <BaseIcon name="arrow-long-down" class="select-file-modal__sort-icon" size="16"
+              :class="{ flipped: isSortFlipped('name') }"
+              :color="sortType === 'name' ? 'primary' : 'gray'"
+            />
+          </button>
+        </div>
+        <BaseInput v-model="searchQuery" class="select-file-modal__search"
+          :placeholder="$t('common.searchPlaceholder')"
+        />
+      </div>
       <div class="select-file-modal__preview" v-if="selectedFile">
         <div class="select-file-modal__preview-icon">
           <BaseImg v-if="useFileType(selectedFile.extension).isImage.value"
@@ -114,7 +153,7 @@ defineExpose({
       <div class="select-file-modal__body" v-if="!isLoading">
         <div class="select-file-modal__items">
           <div
-            v-for="folder in folders.data.value"
+            v-for="folder in visibleFolders"
             :key="folder._id"
             class="select-file-modal__item select-file-modal__item--folder"
             @click="openFolder(folder._id)"
@@ -124,7 +163,7 @@ defineExpose({
           </div>
 
           <div
-            v-for="file in files.data.value"
+            v-for="file in visibleFiles"
             :key="file._id"
             class="select-file-modal__item select-file-modal__item--file"
             :class="{ 'select-file-modal__item--selected': isSelected(file) }"
@@ -148,9 +187,9 @@ defineExpose({
         </div>
 
         <p class="select-file-modal__empty"
-          v-if="!isLoading && ((files.data.value?.length ?? 0) + (folders.data.value?.length ?? 0)) === 0"
+          v-if="(visibleFolders.length + visibleFiles.length) === 0"
         >
-          {{ $t('fileSelect.empty') }}
+          {{ searchQuery.trim() ? $t('common.notFound') : $t('fileSelect.empty') }}
         </p>
 
         <p class="text-color-error" v-if="isError">{{ errorText }}</p>
@@ -206,6 +245,53 @@ defineExpose({
     &:hover {
       text-decoration: none;
     }
+  }
+}
+
+.select-file-modal__toolbar {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.select-file-modal__sort {
+  display: flex;
+  gap: $spacing-md;
+  flex-shrink: 0;
+}
+
+.select-file-modal__sort-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.select-file-modal__sort-item-title {
+  color: $color-gray-400;
+
+  &.active {
+    color: $color-primary;
+  }
+}
+
+.select-file-modal__sort-icon {
+  transition: transform $transition-normal;
+
+  &.flipped {
+    transform: rotate(180deg);
+  }
+}
+
+.select-file-modal__search {
+  flex: 1;
+  min-width: 0;
+
+  :deep(.base-input__field) {
+    height: 36px;
+    padding: $spacing-xs $spacing-sm;
+    font-size: 0.875rem;
   }
 }
 

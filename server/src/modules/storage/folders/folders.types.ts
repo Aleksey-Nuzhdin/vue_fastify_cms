@@ -10,9 +10,10 @@ export type FolderDocument = Omit<Folder, '_id'> & {
   updatedAt: number
 }
 
+// createdAt — read-only (проставляется репозиторием), поэтому в exclude
 interface FolderWritable extends ExplicitPick<Folder,
   'name' ,
-  '_id' | 'parentId'
+  '_id' | 'parentId' | 'createdAt'
 > {
   parentId: string
 }

@@ -9,9 +9,10 @@ export type FileDocument = Omit<FileType, '_id'> & {
   createdAt: number
   updatedAt: number
 }
-interface FileWritable extends ExplicitPick<FileType, 
+// createdAt — read-only (проставляется репозиторием), поэтому в exclude
+interface FileWritable extends ExplicitPick<FileType,
   'name' | 'info' ,
-  'fileName'|'extension'| 'fullPath' | '_id' | 'folderId'
+  'fileName'|'extension'| 'fullPath' | '_id' | 'folderId' | 'createdAt'
 > {
   folderId:string
 }
@@ -23,7 +24,9 @@ export type CreateFilePayload = Omit<FileWritable, 'name'> & {
   folderId: string
 }
 
-export type CreateFileData = Omit<FileType, 'folderId' | '_id'> & {
+// createdAt/updatedAt проставляет репозиторий при создании, в DTO для
+// создания они не входят
+export type CreateFileData = Omit<FileType, 'folderId' | '_id' | 'createdAt'> & {
   folderId: string
 }
 

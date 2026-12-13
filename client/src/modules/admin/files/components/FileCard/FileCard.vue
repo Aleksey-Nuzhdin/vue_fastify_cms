@@ -42,17 +42,19 @@ const onFileUpdated = () => {
 <template>
 <div class="file-card" @click="handleClick" :class="`${props.class}`">
   <div class="file-card__preview">
-    <div class="file-card__img-container" v-if="fileType === 'img'">
-      <BaseImg class="file-card__img"
-        :src="props.file.fullPath + '?width=130&height=70&v=' + cacheBuster"
-      />
+    <div class="file-card__img-wrapper" v-if="fileType === 'img'">
+      <div class="file-card__img-container">
+        <BaseImg class="file-card__img"
+          :src="props.file.fullPath + '?width=130&height=70&v=' + cacheBuster"
+        />
+      </div>
     </div>
     <div class="file-card__icon" v-else
       :class="['file-card__icon-type_' + fileType]"
     />
     <BaseButton class="file-card__btn file-card__btn--top-left"
       name="edit" color="warning" icon="edit" radius="sm" size="sm"
-      width="30" height="30"
+      width="30" height="30" v-can="'storage:write'"
       @click.stop="editModal?.open()"
     />
     <BaseButton class="file-card__btn file-card__btn--top-right"
@@ -68,7 +70,7 @@ const onFileUpdated = () => {
     />
     <BaseButton class="file-card__btn file-card__btn--bottom-right"
       name="trash" color="error" icon="trash" radius="sm" size="sm"
-      width="30" height="30"
+      width="30" height="30" v-can="'storage:write'"
       @click.stop="deleteModal?.open()"
     />
   </div>
@@ -111,12 +113,24 @@ const onFileUpdated = () => {
 .file-card__img-container{
   max-height: 100px;
   width: 120px;
+  display: flex;
+  align-items: center;
 }
 
 .file-card__preview{
   position: relative;
   width: 120px;
   min-height: 70px;
+
+}
+
+.file-card__img-wrapper{
+  // position: absolute;
+  // top: 0;
+  // bottom: 0;
+  // left: 0;
+  // right: 0;
+  overflow: hidden;
 }
 .file-card__btn{
   position: absolute;

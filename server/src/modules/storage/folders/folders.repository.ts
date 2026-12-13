@@ -34,8 +34,11 @@ export function createFoldersRepository(db: Db) {
       )
       return collection.findOne({ _id })
     },
+    // Ревёрснутый порядок: новые папки сверху
     getListByParentId: (parentId: string) => {
-      return collection.find({ parentId: toObjectId(parentId, 'Parent id') }).toArray()
+      return collection.find({ parentId: toObjectId(parentId, 'Parent id') })
+        .sort({ createdAt: -1 })
+        .toArray()
     },
     getListFoldersNameByParentId: (parentId: string) =>{
       return collection.distinct('name',{ parentId: toObjectId(parentId, 'Parent id') })

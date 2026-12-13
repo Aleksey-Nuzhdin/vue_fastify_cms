@@ -111,6 +111,10 @@
     "goToSite": "Go to website",
     "showMore": "Show more",
     "expand": "Expand",
+    "sortDate": "By date",
+    "sortName": "By name",
+    "searchPlaceholder": "Search by name",
+    "notFound": "Nothing found",
     "share": {
       "title": "Share",
       "copy": "Copy link",
