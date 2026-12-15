@@ -27,11 +27,11 @@ const blockOptions: I18nSelectOption[] = Object.entries(blockTitles).map(([value
   title,
 }))
 
-// Семейство страницы: к какому разделу сайта она относится. Сейчас в ядре одно —
-// направления (/directions/…); новые семейства добавляются сюда и в
-// PAGE_FAMILIES (shared/types/pageBuilder.types.shared.ts) одновременно
+// Семейство страницы: направление (/directions/...) или архив прошедшего
+// сезона (/archive/ГОД). Меняет смысл поля page: у архива slug — это год
 const familyOptions: I18nSelectOption[] = [
   { value: 'directions', title: { ru: 'Направление (/directions/…)', en: 'Direction (/directions/…)' } },
+  { value: 'archive', title: { ru: 'Архив (/archive/ГОД)', en: 'Archive (/archive/YEAR)' } },
 ]
 
 const initionalValues = {
@@ -59,8 +59,8 @@ export const pageMainFormConfig: I18nFormConfig<typeof initionalValues> = {
       type: 'input',
       label: { ru: 'Адрес страницы (slug)', en: 'Page address (slug)' },
       placeholder: {
-        ru: 'about — это /directions/about',
-        en: 'about — that is /directions/about',
+        ru: 'about — это /directions/about; для архива — год, например 2025',
+        en: 'about — that is /directions/about; for archive — a year, e.g. 2025',
       },
       field: 'page',
       options: { type: 'text' },

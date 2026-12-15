@@ -137,16 +137,17 @@ export const PAGE_ACCESS: Partial<Record<string, AccessKey>> = {}
 // id документа content → ключ, дающий его править сверх общего правила
 export const CONTENT_ACCESS: Partial<Record<string, AccessKey>> = {}
 
-// family — семейство страницы конструктора. В ядре на решение не влияет
-// (в PAGE_FAMILIES одно семейство — 'directions'): параметр введён под карточку
-// архивов, где архивные страницы будет править каждый, кому открыт раздел
-// конструктора (pages:panel). Без аргумента — прежняя логика.
+// family — семейство страницы конструктора. Для 'archive' проходит каждый,
+// кому открыт раздел конструктора (pages:panel): архивные страницы правят все,
+// у кого есть доступ к конструктору страниц (решение владельца), PAGE_ACCESS
+// на них не действует. Без аргумента — прежняя логика.
 export function canEditPage(
   userRoles: readonly UserRole[] | undefined | null,
   page: string,
   family?: PageFamily,
 ): boolean {
   if (canAccess(userRoles, 'pages:write')) return true
+  if (family === 'archive') return canAccess(userRoles, 'pages:panel')
   const key = PAGE_ACCESS[page]
   return key !== undefined && canAccess(userRoles, key)
 }

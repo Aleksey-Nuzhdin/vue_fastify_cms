@@ -199,6 +199,16 @@ function isPageBuilderSeed(data: unknown): data is PageBuilderSeed {
 // Манифест и содержимое лежат в одном файле, но связаны только строковым
 // ключом — рассинхрон здесь не поймает ни компилятор, ни база: секция без
 // данных приедет пустой, данные без секции не приедут вообще
+//
+// Сид пишется в коллекцию напрямую, мимо валидации pages.service, поэтому
+// запрет живых блоков на архивных страницах (голосование, приём заявок,
+// список номинаций) продублирован здесь предупреждением
+//
+// В ядре список пуст (в book_sib: 'block-voting', 'block-applications',
+// 'block-nominations' — вернутся с P-03/P-08). Аннотация обязательна: без
+// неё литерал [] вывелся бы в never[] и сломал бы .includes(formId)
+const ARCHIVE_FORBIDDEN_BLOCKS: readonly string[] = []
+
 function checkBuilderSections(seed: PageBuilderSeed, file: string): void {
   const manifestIds = seed.data.sections.map(section => section.sectionId)
   const dataIds = Object.keys(seed.sections)
@@ -217,6 +227,15 @@ function checkBuilderSections(seed: PageBuilderSeed, file: string): void {
   const duplicates = manifestIds.filter((id, index) => manifestIds.indexOf(id) !== index)
   for (const id of new Set(duplicates)) {
     console.warn(`[seeds] ${file}: sectionId "${id}" встречается в манифесте дважды`)
+  }
+
+  if (seed.family === 'archive') {
+    const forbidden = seed.data.sections
+      .map(section => section.formId)
+      .filter(formId => ARCHIVE_FORBIDDEN_BLOCKS.includes(formId))
+    for (const formId of new Set(forbidden)) {
+      console.warn(`[seeds] ${file}: блок "${formId}" нельзя использовать на архивной странице`)
+    }
   }
 }
 
@@ -295,5 +314,3 @@ export async function loadNews(dirPath: string): Promise<NewsSeed[]> {
 
 // Загрузчики остальных редакторских коллекций (loadGuests/loadEvents) принесут
 // доменные карточки каскада 2 (P-01/P-11) вместе с типами GuestSeed/EventSeed.
-// Здесь же не должно быть и семантики «семейных» запретов блоков
-// (ARCHIVE_FORBIDDEN): семейство 'archive' приедет с карточкой C-24.

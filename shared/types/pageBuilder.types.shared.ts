@@ -18,10 +18,7 @@ import type { Lang, LocalizedString } from './form'
 // ПЕРЕНОСЕ ИЗ book_sib (C-12): каталог блоков сокращён до 8 типов ядра —
 // block-faq/block-voting/block-applications/block-nominations вернутся с
 // продуктовыми карточками (P-03/P-08/P-09). Семейство 'archive' и
-// ARCHIVE_PAGE_SLUG_RE не перенесены: архивные страницы — пост-картовая фича
-// book_sib (вне бэклога); при её карточке расширить PAGE_FAMILIES и вернуть
-// связанные проверки (pages.service, seeds.loader.checkBuilderSections,
-// canEditPage в access.constants).
+// ARCHIVE_PAGE_SLUG_RE перенесены карточкой C-24 (Q-C12-2: архивы — ядро).
 
 // ===== Каталог типов блоков =====
 
@@ -61,13 +58,17 @@ export function isBlockFormId(value: unknown): value is BlockFormId {
 // Строковые значения совпадают с клиентскими variant-метами (meta.variant,
 // PAGE_VARIANTS) намеренно: family (БД, сервер) = variant (роутер, клиент) —
 // один и тот же строковый ключ.
-export const PAGE_FAMILIES = ['directions'] as const
+export const PAGE_FAMILIES = ['directions', 'archive'] as const
 
 export type PageFamily = (typeof PAGE_FAMILIES)[number]
 
 export function isPageFamily(value: unknown): value is PageFamily {
   return typeof value === 'string' && (PAGE_FAMILIES as readonly string[]).includes(value)
 }
+
+// Для family 'archive' slug обязан быть 4-значным годом (/^\d{4}$/): адрес
+// архивной страницы — /archive/ГОД. Проверяет сервис модуля pages.
+export const ARCHIVE_PAGE_SLUG_RE = /^\d{4}$/
 
 // ===== Документ 'main' =====
 

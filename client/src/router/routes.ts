@@ -22,6 +22,17 @@ export const routes: RouteRecordRaw[] = [
     meta: { guest: true, layout: 'default', title: 'router.directions', variant: 'directions' },
   },
   {
+    // Публичный архив прошедших сезонов, адресуется годом. Главная страница
+    // года — обычная страница конструктора (slug = год, family 'archive').
+    // Паттерн (:year(\d{4})) зашит в роут: /archive/20a5 не матчится и уходит
+    // в 404 ещё до запроса
+    path: '/archive/:year(\\d{4})',
+    name: 'archive-year',
+    component: () => import('@/modules/page-builder/pages/BuilderPage.vue'),
+    // variant — семейство страниц конструктора: фильтр блоков ARCHIVE_BLOCKS
+    meta: { guest: true, layout: 'default', title: 'router.archive', variant: 'archive' },
+  },
+  {
     path: '/news',
     name: 'news',
     component: () => import('@/modules/news/pages/NewsPage.vue'),

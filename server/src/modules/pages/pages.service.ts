@@ -3,6 +3,7 @@ import {
   ORPHAN_INDEX,
   isBlockFormId,
   isPageFamily,
+  ARCHIVE_PAGE_SLUG_RE,
 } from '@shared/types'
 import type { Lang, LocalizedString, FormConfig } from '@shared/types/form'
 import type { JsonObject } from '@shared/types/json.type.shared'
@@ -44,7 +45,9 @@ function normalizeLocalized(value: unknown): LocalizedString {
 // Раздел конструктора открыт не только admin (pages:panel), поэтому каждая
 // операция над конкретной страницей проверяет её slug: какие страницы сверх
 // pages:write доступны роли, решает canEditPage по карте PAGE_ACCESS — в ядре
-// она пуста, кураторов на страницы развесит продуктовая карточка (P-08)
+// она пуста, кураторов на страницы развесит продуктовая карточка (P-08).
+// Архивные страницы (family 'archive') правит каждый, кому открыт раздел
+// конструктора
 function assertCanEditPage(page: string, family: PageFamily, performedBy: PayloadAccess) {
   if (!canEditPage(performedBy.roles, page, family)) throw forbiddenError('Access denied: page')
 }
@@ -66,11 +69,21 @@ function normalizeFamily(value: unknown): PageFamily {
   return value
 }
 
-// ПЕРЕНОСЕ ИЗ book_sib (C-13): архивная специфика здесь намеренно не
-// перенесена — семейство 'archive' не вошло в ядро (вырез согласован с C-12,
-// Q-C12-2). С карточкой архивов вернутся: ARCHIVE_FORBIDDEN_BLOCKS,
-// assertFamilySlug, параметр family у normalizeManifest/normalizeMainData и
-// ветка family === 'archive' в canEditPage.
+// Блоки живого сезона на архивных страницах показывали бы данные текущего
+// года. Запрет держит сервер (эта проверка) — первая линия, UX, фильтрует
+// опции селекта в админке
+//
+// В ядре список пуст (в book_sib: 'block-voting', 'block-applications',
+// 'block-nominations' — вернутся с P-03/P-08)
+const ARCHIVE_FORBIDDEN_BLOCKS: readonly BlockFormId[] = []
+
+// У архивной страницы slug — это год в URL (/archive/2025), свободным текстом
+// он быть не может
+function assertFamilySlug(family: PageFamily, page: string) {
+  if (family === 'archive' && !ARCHIVE_PAGE_SLUG_RE.test(page)) {
+    throw validationError('Archive page slug must be a 4-digit year, e.g. 2025')
+  }
+}
 
 export function createPagesService(repo: PagesRepository, findFormConfig: FindFormConfig) {
 
@@ -103,8 +116,19 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
 
   // Манифест приходит из формы, то есть из браузера: приводим к нужной форме и
   // отбраковываем всё, чего не бывает
-  function normalizeManifest(value: unknown): PageSectionRef[] {
+  function normalizeManifest(value: unknown, family: PageFamily): PageSectionRef[] {
     if (!Array.isArray(value)) return []
+
+    // Для архива перечень запрещённых — весь сразу: так в ошибке перечислены
+    // все проблемные блоки, а не первый попавшийся
+    if (family === 'archive') {
+      const forbidden = value
+        .map(raw => String((raw as Record<string, unknown> | null)?.formId))
+        .filter(formId => (ARCHIVE_FORBIDDEN_BLOCKS as readonly string[]).includes(formId))
+      if (forbidden.length) {
+        throw validationError(`Archive pages do not allow blocks: ${[...new Set(forbidden)].join(', ')}`)
+      }
+    }
 
     const taken = new Set<string>()
 
@@ -123,7 +147,7 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
     })
   }
 
-  function normalizeMainData(value: unknown): PageMainData {
+  function normalizeMainData(value: unknown, family: PageFamily): PageMainData {
     const raw = (value ?? {}) as Record<string, unknown>
     const name = normalizeLocalized(raw.name)
     if (!name.ru.trim()) throw validationError('Page name (ru) is required')
@@ -131,7 +155,7 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
     return {
       name,
       isShow: raw.isShow !== false,
-      sections: normalizeManifest(raw.sections),
+      sections: normalizeManifest(raw.sections, family),
     }
   }
 
@@ -211,7 +235,8 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
       // Снятая с публикации страница неотличима от несуществующей
       if (!main || !main.data.isShow) throw notFoundError('Page', page)
 
-      // Страница другого семейства по этому URL не существует
+      // Страница другого семейства по этому URL не существует: /archive/2025 не
+      // покажет страницу directions с таким slug, и наоборот
       if (family !== undefined && familyOf(main) !== family) throw notFoundError('Page', page)
 
       const resolvedLang = resolveLang(lang)
@@ -234,7 +259,8 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
 
     // ===== Админка =====
 
-    // Список сразу без чужих страниц — куратор не должен их даже видеть
+    // Список сразу без чужих страниц — куратор не должен их даже видеть.
+    // Архивные страницы видны всем, кому открыт раздел конструктора
     findAdminList: async (performedBy: PayloadAccess) => {
       const list = await repo.findMainList()
       return list.filter(main => canEditPage(performedBy.roles, main.page, familyOf(main)))
@@ -249,8 +275,9 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
 
     create: async (dto: CreatePageDto) => {
       const family = normalizeFamily(dto.family)
-      const data = normalizeMainData(dto.data)
+      const data = normalizeMainData(dto.data, family)
       const page = await resolvePageSlug(dto.page, data.name.ru)
+      assertFamilySlug(family, page)
 
       const created = await repo.createMain(page, family, data)
       if (!created) throw validationError('Error creating page')
@@ -274,12 +301,19 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
         throw forbiddenError('Access denied: page family')
       }
 
-      const data = dto.data !== undefined ? normalizeMainData(dto.data) : existing.data
+      // Манифест проверяем против целевого семейства: если семейство сменилось
+      // на archive, запрещённые блоки отклоняются и у уже собранной страницы
+      const data = dto.data !== undefined
+        ? normalizeMainData(dto.data, family)
+        : familyChanged
+          ? normalizeMainData(existing.data, family)
+          : existing.data
       const patch: { page?: string; family?: PageFamily; data?: PageMainData } = { data }
 
       // Секции связаны со страницей строковым slug — перенос обязан случиться
       // до синхронизации, иначе она не найдёт существующие документы и заведёт
       // вторые, а прежние останутся сиротами под старым slug
+      let nextPage = existing.page
       if (dto.page !== undefined) {
         const page = await resolvePageSlug(dto.page, data.name.ru, mongoId)
         if (page !== existing.page) {
@@ -290,8 +324,12 @@ export function createPagesService(repo: PagesRepository, findFormConfig: FindFo
           }
           await repo.movePageSections(existing.page, page)
           patch.page = page
+          nextPage = page
         }
       }
+
+      // Новый slug и смена семейства на archive: slug обязан быть годом
+      if (familyChanged || patch.page !== undefined) assertFamilySlug(family, nextPage)
 
       if (familyChanged) patch.family = family
 

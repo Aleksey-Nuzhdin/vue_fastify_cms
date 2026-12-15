@@ -188,6 +188,9 @@
     "program_to_pdf":"Program in PDF",
     "more": "Learn more"
   },
+  "archive": {
+    "forbiddenBlocksHint": "Not available in the archive: voting, applications intake, list of nominations"
+  },
   "news": {
     "more": "Read more",
     "readTime": "Read: {count} min"
@@ -305,6 +308,7 @@
       "draft": "draft",
       "openPage": "Open the page",
       "familyDirections": "Directions",
+      "familyArchive": "Archive",
       "noSections": "No sections yet",
       "sectionsHint": "Add a section to the list and save the page — it will then appear in the menu on the left, ready to be filled in.",
       "unusedTitle": "Unused sections",
@@ -406,7 +410,8 @@
     "home": "Home",
     "register": "Registration",
     "directions": "Festival",
-    "news": "News"
+    "news": "News",
+    "archive": "Archive"
   },
   "errors": {
     "UNAUTHORIZED": "Session expired, please sign in again",

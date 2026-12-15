@@ -25,6 +25,7 @@ import type { FormValues } from '@/shared/types/form.types'
 import type { PageMainBase, PageMainData, PageSectionRef, PageFamily, BlockFormId } from '@shared/types'
 import type { JsonObject } from '@shared/types/json.type.shared'
 import { DIRECTIONS_BLOCKS } from '@/modules/page-builder/variants/directions/manifest'
+import { ARCHIVE_BLOCKS } from '@/modules/page-builder/variants/archive/manifest'
 
 // Форма самой страницы приезжает сидом page-main.form.ts: список типов блоков
 // в её селекте правится там, а не здесь
@@ -34,11 +35,11 @@ const MODAL_DELETE_ORPHAN = 'admin-page-orphan-delete'
 const MODAL_TYPE_CHANGE = 'admin-page-type-change'
 
 // Манифесты семейств — те же каталоги, которыми публичный рендер фильтрует
-// блоки страницы. Здесь они режут опции селекта типов: у каждого семейства свой
-// набор блоков (в ядре сейчас одно семейство — направления, со всеми типами
-// каталога)
+// блоки страницы. Здесь они режут опции селекта типов: у архива свои блоки,
+// живые блоки сезона (голосование, приём заявок, номинации) в нём запрещены
 const PAGE_FAMILY_BLOCKS: Record<PageFamily, readonly BlockFormId[]> = {
   directions: DIRECTIONS_BLOCKS,
+  archive: ARCHIVE_BLOCKS,
 }
 
 const { openModal: openDeletePageModal } = useModal(MODAL_DELETE_PAGE)
@@ -62,10 +63,18 @@ const openPages = ref(new Set<string>())
 const selectedPage = computed(() => pages.value.find(page => page._id === selectedPageId.value) ?? null)
 const selectedSlug = computed(() => selectedPage.value?.page ?? '')
 
-// Публичный адрес страницы: направления живут в /directions/…
+// Семейство редактируемой страницы: у документов до фичи поля нет — это
+// directions. Селект блока и «Открыть страницу» зависят от него
+const selectedFamily = computed<PageFamily>(() =>
+  selectedPage.value?.family ?? 'directions')
+
+// Публичный адрес страницы: направления живут в /directions/…, архив — в
+// /archive/ГОД
 const selectedPublicHref = computed(() => {
   if (isNew.value || !selectedPage.value) return ''
-  return `/directions/${selectedPage.value.page}`
+  return selectedFamily.value === 'archive'
+    ? `/archive/${selectedPage.value.page}`
+    : `/directions/${selectedPage.value.page}`
 })
 
 // Список слева группируется по семейству. Порядок внутри групп — как отдал
@@ -75,6 +84,11 @@ const pagesByFamily = computed(() => ([
     family: 'directions' as const,
     title: 'admin.pages.familyDirections',
     items: pages.value.filter(page => (page.family ?? 'directions') === 'directions'),
+  },
+  {
+    family: 'archive' as const,
+    title: 'admin.pages.familyArchive',
+    items: pages.value.filter(page => page.family === 'archive'),
   },
 ]).filter(group => group.items.length))
 
@@ -293,8 +307,8 @@ function handleDeleteOrphan() {
       </p>
 
       <div class="admin-pages__list">
-        <!-- Группы семейств. У страниц, созданных до фичи, family нет —
-             они попадают в направления -->
+        <!-- Группы семейств: направления и архив прошедших сезонов. У страниц,
+             созданных до фичи, family нет — они попадают в направления -->
         <div v-for="group in pagesByFamily" :key="group.family" class="admin-pages__family">
           <h4 class="admin-pages__family-title">{{ $t(group.title) }}</h4>
 
@@ -383,6 +397,12 @@ function handleDeleteOrphan() {
         </div>
 
         <p class="admin-pages__hint">{{ $t('admin.pages.sectionsHint') }}</p>
+
+        <!-- У архива свой манифест блоков: живые блоки сезона в селекте
+             типов скрыты, но редактору полезно знать, почему -->
+        <p v-if="selectedFamily === 'archive'" class="admin-pages__hint">
+          {{ $t('archive.forbiddenBlocksHint') }}
+        </p>
 
         <!-- Секции, выпавшие из манифеста. Данные живы: вернул секцию с тем же
              ключом — содержимое на месте. Здесь их можно убрать насовсем -->

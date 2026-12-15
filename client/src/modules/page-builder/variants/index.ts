@@ -1,6 +1,7 @@
 import type { BlockFormId } from '@shared/types'
 
 import { DIRECTIONS_BLOCKS } from './directions/manifest'
+import { ARCHIVE_BLOCKS } from './archive/manifest'
 
 // Семейства страниц конструктора: имя из route.meta.variant → его манифест.
 // Единственное место, которое знает о существовании семейств; всё остальное
@@ -10,6 +11,7 @@ import { DIRECTIONS_BLOCKS } from './directions/manifest'
 // намеренно: family на сервере = variant на клиенте, один строковый ключ.
 export const PAGE_VARIANTS = {
   directions: DIRECTIONS_BLOCKS,
+  archive: ARCHIVE_BLOCKS,
 } satisfies Record<string, readonly BlockFormId[]>
 
 export type PageVariant = keyof typeof PAGE_VARIANTS
