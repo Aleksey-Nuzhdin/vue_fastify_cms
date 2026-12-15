@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(docker:*)",
+      "Bash(docker-compose:*)",
+      "PowerShell(docker:*)",
+      "PowerShell(docker-compose:*)"
+    ]
+  }
+}
