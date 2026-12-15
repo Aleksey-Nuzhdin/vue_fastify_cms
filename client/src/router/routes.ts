@@ -169,6 +169,14 @@ export const routes: RouteRecordRaw[] = [
       component: () => import('@/modules/admin/users/pages/AdminUsersPage.vue'),
       // users:read — ключ меню; список грузится reader-роутом, запись режет сервер
       meta: { title: 'nav.users', access: 'users:read', roleRedirect: { name: 'admin' } },
+    },{
+      // Смена сезона конкурса: архивация активных данных + восстановление
+      // архива целевого года. Раздел открыт по season:panel, но кнопки смены —
+      // season:manage (superAdmin и seasonCurator, admin не проходит)
+      path: '/admin/season',
+      name: 'admin-season',
+      component: () => import('@/modules/admin/season/pages/AdminSeasonsPage.vue'),
+      meta: { title: 'nav.season', access: 'season:panel', roleRedirect: { name: 'admin' } },
     }]
   },
   {

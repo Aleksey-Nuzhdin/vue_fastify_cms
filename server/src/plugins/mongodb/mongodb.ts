@@ -19,7 +19,7 @@ async function mongodbPlugin(app: FastifyInstance) {
 
   const db = client.db(dbName)
 
-  await mongodbInit(db)
+  await mongodbInit(db, app.log)
 
   app.decorate('mongo', { client, db })
 

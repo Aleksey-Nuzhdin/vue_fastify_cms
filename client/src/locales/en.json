@@ -378,6 +378,33 @@
       "deleteError": "Failed to delete report",
       "statusUpdated": "Report status updated",
       "statusUpdateError": "Failed to update status"
+    },
+    "seasons": {
+      "title": "Contest season",
+      "currentLabel": "Current season",
+      "activeDataTitle": "Active season data",
+      "counts": {
+        "applications": "Applications",
+        "votes": "Votes",
+        "guests": "Guests",
+        "events": "Events",
+        "files": "Files"
+      },
+      "nextYearBtn": "Move to the next year",
+      "restoreBtn": "Restore",
+      "archivesTitle": "Season archives",
+      "archivesEmpty": "No archives yet",
+      "statsEmpty": "no stats",
+      "hintNoRights": "Season rollover is performed by the super admin or the season curator",
+      "confirmTitle": "Season rollover",
+      "confirmText": "Season {from} closes, {to} becomes active.",
+      "confirmArchive": "Will be archived: applications — {applications}, votes — {votes}, guests — {guests}, events — {events}; files move to the “Archive {from}” folder.",
+      "confirmRestore": "Data of season {to} will be restored from the archive.",
+      "confirmWarning": "The public nominees showcase will be emptied. A rollback is the same operation — change the season back to the previous year.",
+      "confirmSubmit": "Change season",
+      "changeSuccess": "Season changed. Current year: {year}",
+      "changeError": "Failed to change season",
+      "busyPopup": "Season rollover is already in progress — wait for it to finish"
     }
   },
   "nav": {
@@ -392,6 +419,7 @@
     "news": "News",
     "files": "Files",
     "users": "Users",
+    "season": "Season",
     "login": "Log in",
     "signup": "Sign up"
   },

@@ -11,6 +11,7 @@ import { pagesRoutes } from '../modules/pages/pages.routes'
 import { newsRoutes } from '../modules/news/news.routes'
 import { createNewsRepository } from '../modules/news/news.repository'
 import { createNewsService } from '../modules/news/news.service'
+import { seasonsRoutes } from '../modules/seasons/seasons.routes'
 import { createSpaHtmlService } from '../services/spaHtml.service'
 
 export const routes: FastifyPluginAsync = async (app) => {
@@ -23,6 +24,7 @@ export const routes: FastifyPluginAsync = async (app) => {
     app.register(reportsRoutes, { prefix: '/reports' })
     app.register(pagesRoutes, { prefix: '/pages' })
     app.register(newsRoutes, { prefix: '/news' })
+    app.register(seasonsRoutes, { prefix: '/seasons' })
   }, { prefix: '/api' })
   
   app.register(uploadRoutes, { prefix: '/upload' })

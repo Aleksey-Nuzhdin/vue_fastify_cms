@@ -24,4 +24,8 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   // users:read, а не users:panel: раздел грузит список reader-роутом
   // (/users/list), а запись сервер отсекает сам — куратор конкурса видит анкеты
   { name: 'admin-users', path: '/admin/users', titleKey: 'nav.users', access: 'users:read' },
+  // Сезон — редкая и опасная операция (архивация данных), поэтому в конце
+  // меню. Раздел открыт admin+ (season:panel), кнопки — закрытый список
+  // season:manage (superAdmin и seasonCurator)
+  { name: 'admin-season', path: '/admin/season', titleKey: 'nav.season', access: 'season:panel' },
 ]
