@@ -1,7 +1,7 @@
 # VFC — Vue Fastify CMS (boilerplate)
 
 Фуллстек-монорепо и шаблон-болванка для быстрого старта проектов: **Vue 3 (client) + Fastify (server) + общие типы (shared)**.
-Из коробки: аутентификация (JWT access/refresh), профиль, файловое хранилище, редактируемый через админку контент страниц и генератор форм.
+Из коробки: аутентификация (JWT access/refresh, несколько ролей у пользователя и единая таблица прав), профиль, файловое хранилище, редактируемый через админку контент страниц и генератор форм, конструктор страниц из типовых блоков, новости с отложенной публикацией, сезоны (реестр и смена года с архивацией).
 
 > Это шаблон. HomePage содержит 3 демо-секции (`HomeBanner`, `HomeProgram`, `HomeCommittee`) как живой пример загрузки контента с сервера.
 
@@ -13,18 +13,21 @@
 ├── shared/     # Общие TypeScript-типы и константы между client и server
 ├── docker-compose.yml           # dev (server + client + redis)
 ├── docker-compose.prod.yml      # prod
+├── docker-compose.test.yml      # тестовая prod-сборка
+├── docs/                        # документация по фичам: page-builder, news, meta-tag, registration
 └── CLAUDE.md   # инструкции для проекта
 ```
 
 Подробнее по частям — в [server/Readme.md](./server/Readme.md) и [client/README.md](./client/README.md).
+Подробнее по фичам — в `docs/`: [конструктор страниц](./docs/page-builder.md), [новости](./docs/news.md), [og-метатеги](./docs/meta-tag.md), [регистрация](./docs/registration.md).
 
 ## Стек
 
 | Слой        | Технологии                                              |
 |-------------|---------------------------------------------------------|
 | Frontend    | Vue 3, TypeScript, Vite, Pinia, Vue Router, vue-i18n, TanStack Query |
-| Backend     | Fastify 5, TypeScript, Pino, Zod, Swagger               |
-| БД          | MongoDB (native driver + mongoose)                      |
+| Backend     | Fastify 5, TypeScript, Pino, Swagger                    |
+| БД          | MongoDB (native driver)                                 |
 | Кэш/сессии  | Redis (хранение токенов)                                |
 | Auth        | JWT (access + refresh), bcrypt                          |
 | Почта       | Nodemailer                                              |
@@ -86,26 +89,35 @@ cd client && pnpm install && pnpm run dev    # vite
 JWT_SECRET, COOKIE_SECRET          # секреты, 64 hex-символа; fail-fast если нет/слабый (см. pnpm gen:secrets)
 MONGO_DB_CONNECT, MONGO_DB_NAME    # MongoDB
 SERVER_PORT, CLIENT_PORT, REDIS_PORT, PRODACTION_PORT
-UPDATE_PAGES_DATA                  # true → пересевать контент при старте
+UPDATE_PAGES_DATA                  # true → обновить существующий CMS-контент и пересеять новости целиком (на проде — false)
 MAILER_IS_ACTIVE, MAILER_HOST, MAILER_PORT, MAILER_FROM   # SMTP (Nodemailer)
+MAILER_NAME                        # имя отправителя (необязательно; не задано — MAILER_FROM)
+CONTEST_YEAR                       # год начального сезона (необязательно; активный сезон в БД важнее)
+PUBLIC_SITE_URL, PUBLIC_SITE_NAME  # og-теги для превью ссылок (необязательно; имя сайта по умолчанию — VFC CMS)
 ```
 
 ## API (основное)
 
-Все маршруты под префиксом `/api` (кроме `/upload` и `/health`).
+Все маршруты под префиксом `/api` (кроме `/upload`, `/health` и `/` — SPA с og-метатегами). В квадратных скобках — ключ таблицы `ACCESS` (см. «Роли и доступ»); `[auth]` — достаточно авторизации.
 
 ```
 POST   /api/auth/login | registration | refresh | logout | logoutAll
 PATCH  /api/auth/change-password        [auth]
 
 GET    /api/profile/me                  [auth]
-GET    /api/users                       [admin]
+...    /api/users/...                   # [users:panel] — admin-CRUD, [users:read] — просмотр анкет
 
-...    /api/storage/...                 # файлы и папки
-...    /api/content/...                 # контент страниц и справочники-списки
-...    /api/reports/...                 # пользовательский контент
+...    /api/storage/...                 [storage:read]  # файлы и папки; изменение — [storage:write]
+...    /api/content/...                 # контент страниц, справочники и конфиги форм
+...    /api/pages/...                   [pages:panel]  # конструктор страниц; публичная выдача открыта
+GET    /api/news/list | item/:id        # публичная лента и карточка новости
+...    /api/news/admin/...              [news:write]  # CRUD новостей
+GET    /api/seasons/state               [season:panel]
+POST   /api/seasons/change              [season:manage]  # смена года с архивацией данных
+...    /api/reports/...                 [auth]  # пользовательский контент
 GET    /upload/...                      # раздача загруженных файлов
 GET    /health
+GET    /                                # SPA с og-метатегами
 ```
 
 Swagger-документация доступна на сервере (`@fastify/swagger-ui`).
@@ -117,6 +129,14 @@ Swagger-документация доступна на сервере (`@fastify
 - Refresh — httpOnly cookie + Redis (TTL 7d prod / 120d dev).
 - Ключ Redis: `user:{userId}:token:{type}:{uuid}`.
 - Пароли — bcrypt (12 раундов).
+- Роли пользователя зашиты в access-токен (`roles[]`); смена ролей или удаление пользователя админом отзывает все его токены.
+
+## Роли и доступ
+
+- Роли: `superAdmin`, `admin`, `user`, `contestCurator`, `fairCurator`, `contentCurator`, `seasonCurator`.
+- Кто что может — одна таблица `ACCESS` (`shared/constants/access.constants.shared.ts`); её проверяет `canAccess()` и на сервере (`requireAccess('ключ')`), и на клиенте (директива `v-can`, `usePermissions().can()`, `meta.access` роута). `admin` проходит любой ключ, кроме закрытых списков `['superAdmin']`.
+- Разделы админки и меню задаёт один список `ADMIN_SECTIONS`; вход в `/admin` ведёт в первый доступный пользователю раздел.
+- Права на отдельные документы (`PAGE_ACCESS`, `CONTENT_ACCESS`) в ядре пока пусты — их заполнят продуктовые карточки каскада 2.
 
 ## Общие типы и константы (`shared/`)
 
