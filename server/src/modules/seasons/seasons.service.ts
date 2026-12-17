@@ -66,7 +66,7 @@ export function createSeasonsService(
       if (active.year === targetYear) throw conflictError('Target year equals the current season')
       fromYear = active.year
 
-      // ПЕРЕВОРОТ ГОДА ПЕРВЫМ: заявки и голоса, созданные ниже по коду,
+      // ПЕРЕВОРОТ ГОДА ПЕРВЫМ: голоса, созданные ниже по коду,
       // получают новый год и не попадают в архив по фильтру contestYear.
       // Журнал пишется тем же апдейтом — падение после него продолжаемо
       await repo.markArchived(fromYear, targetYear, Date.now())
@@ -75,11 +75,12 @@ export function createSeasonsService(
 
     log.info(`Season rollover started: ${fromYear} → ${targetYear}`)
 
-    // Архивация данных fromYear. Заявки/голоса — по contestYear (созданное
-    // после переворота остаётся активным), гости/события — всё: полю year
-    // гостя верить нельзя, у события поля года нет
-    const archivedApplications = await repo.archiveSlice('applications', 'applicationsArchive', { contestYear: fromYear }, fromYear)
-    await repo.deleteActiveByIds('applications', archivedApplications.ids)
+    // Архивация данных fromYear. Голоса — по contestYear (созданное после
+    // переворота остаётся активным); доклады/гости/события — всё: полю year
+    // гостя верить нельзя, у события и доклада поля года нет. Доклады идут
+    // в слот заявок движка (SeasonStats.applications — счётчик «Заявки»)
+    const archivedReports = await repo.archiveSlice('reports', 'reportsArchive', {}, fromYear)
+    await repo.deleteActiveByIds('reports', archivedReports.ids)
     const archivedVotes = await repo.archiveVotes(fromYear)
     const archivedGuests = await repo.archiveSlice('guests', 'guestsArchive', {}, fromYear)
     await repo.deleteActiveByIds('guests', archivedGuests.ids)
@@ -110,7 +111,7 @@ export function createSeasonsService(
     ]
     if (conflicts.length) throw conflictError(`Public id conflict: ${conflicts.join(', ')}`)
 
-    const restoredApplications = await repo.restoreSlice('applicationsArchive', 'applications', targetYear)
+    const restoredReports = await repo.restoreSlice('reportsArchive', 'reports', targetYear)
     const restoredVotes = await repo.restoreVotes(targetYear)
     const restoredGuests = await repo.restoreSlice('guestsArchive', 'guests', targetYear)
     const restoredEvents = await repo.restoreSlice('eventsArchive', 'events', targetYear)
@@ -126,7 +127,7 @@ export function createSeasonsService(
     }
 
     const restoredCounts: SeasonStats = {
-      applications: restoredApplications,
+      applications: restoredReports,
       votes: restoredVotes,
       guests: restoredGuests,
       events: restoredEvents,

@@ -95,8 +95,8 @@ export function createSeasonsRepository(db: Db) {
   // Копия среза в архив replaceOne по _id: upsert, а не insert — повтор
   // смены после падения не падает на дублях ключа
   const archiveSlice = async (
-    activeName: 'applications' | 'guests' | 'events',
-    archiveName: 'applicationsArchive' | 'guestsArchive' | 'eventsArchive',
+    activeName: 'reports' | 'guests' | 'events',
+    archiveName: 'reportsArchive' | 'guestsArchive' | 'eventsArchive',
     filter: Filter<Document>,
     seasonYear: number,
   ) => {
@@ -117,7 +117,7 @@ export function createSeasonsRepository(db: Db) {
     return { ids: docs.map(doc => doc._id), count: docs.length }
   }
 
-  const deleteActiveByIds = async (name: 'applications' | 'guests' | 'events', ids: ObjectId[]) => {
+  const deleteActiveByIds = async (name: 'reports' | 'guests' | 'events', ids: ObjectId[]) => {
     if (!ids.length) return 0
     const res = await db.collection(name).deleteMany({ _id: { $in: ids } })
     return res.deletedCount
@@ -169,8 +169,8 @@ export function createSeasonsRepository(db: Db) {
   // выкидывается. Повтор смены не ломается: скопированное уже удалено из
   // архива, срез пуст
   const restoreSlice = async (
-    archiveName: 'applicationsArchive' | 'guestsArchive' | 'eventsArchive',
-    activeName: 'applications' | 'guests' | 'events',
+    archiveName: 'reportsArchive' | 'guestsArchive' | 'eventsArchive',
+    activeName: 'reports' | 'guests' | 'events',
     seasonYear: number,
   ) => {
     const filter = { seasonYear }
@@ -313,8 +313,10 @@ export function createSeasonsRepository(db: Db) {
     })
   }
 
+  // applications — слот заявок SeasonStats: в ядре его ведут доклады
+  // (reports/reportsArchive, при смене сезона уезжают в архив целиком)
   const countActiveData = async (): Promise<Omit<SeasonStats, 'files'>> => ({
-    applications: await db.collection('applications').countDocuments(),
+    applications: await db.collection('reports').countDocuments(),
     votes: await db.collection('votes').countDocuments(),
     guests: await db.collection('guests').countDocuments(),
     events: await db.collection('events').countDocuments(),
@@ -323,7 +325,7 @@ export function createSeasonsRepository(db: Db) {
   // Статистика сезона из архивов — истина о содержимом, а не о текущем
   // прогоне: повтор смены (resume) считает так же честно, как первый проход
   const countArchivedData = async (seasonYear: number): Promise<Omit<SeasonStats, 'files'>> => ({
-    applications: await db.collection('applicationsArchive').countDocuments({ seasonYear }),
+    applications: await db.collection('reportsArchive').countDocuments({ seasonYear }),
     votes: await db.collection('votesArchive').countDocuments({ seasonYear }),
     guests: await db.collection('guestsArchive').countDocuments({ seasonYear }),
     events: await db.collection('eventsArchive').countDocuments({ seasonYear }),
